@@ -28,17 +28,7 @@ export function useStreak(): { days: number; lastActivity: string | null } {
 }
 
 export function isLessonUnlocked(lessonId: string, progress: UserProgress): boolean {
-  if (lessonId === 'ch01l01') return true
-  const [ch, l] = parseLessonId(lessonId)
-  if (l > 1) {
-    const prevId = `ch${String(ch).padStart(2,'0')}l${String(l-1).padStart(2,'0')}`
-    return !!(progress.lessons[prevId]?.completedAt)
-  }
-  if (ch > 1) {
-    const prevId = `ch${String(ch-1).padStart(2,'0')}l03`
-    return !!(progress.lessons[prevId]?.completedAt)
-  }
-  return false
+  return true
 }
 
 function parseLessonId(id: string): [number, number] {
