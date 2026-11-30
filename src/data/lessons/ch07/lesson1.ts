@@ -1,48 +1,42 @@
-import type { LessonData } from '../../../types'
+import { createShortLesson } from '../createShortLesson'
 
-export const lesson: LessonData = {
+export const lesson = createShortLesson({
   meta: {
     id: 'ch07l01',
     chapter: 7,
     lesson: 1,
     title: 'Agent Design Patterns',
-    subtitle: 'Architectural patterns for building autonomous AI agents that reason and act.',
-    estimatedMinutes: 25,
-    tags: ['agents', 'patterns', 'architecture'],
+    subtitle: 'Use an agent loop only when the task benefits from selecting actions over multiple steps.',
+    estimatedMinutes: 9,
+    tags: ['agents', 'orchestration', 'workflows'],
     prerequisites: [],
   },
-  blocks: [
-    {
-      type: 'text',
-      id: 'ch07l01-intro',
-      content: '## Agent Design Patterns\n\nAI agents go beyond simple request-response by **reasoning**, **planning**, and **taking actions** autonomously. Key patterns include the **ReAct** (Reason + Act) loop, **plan-and-execute**, and **reflexion** patterns.\n\nWe\'ll explore how to design agent architectures that balance autonomy with safety, handle failures gracefully, and maintain controllable behavior in production environments.',
-    },
-    {
-      type: 'hint',
-      id: 'ch07l01-hint1',
-      summary: 'The ReAct loop is foundational',
-      content: 'The ReAct pattern alternates between reasoning (thinking about what to do) and acting (executing a tool or action). This cycle continues until the agent reaches a final answer. It provides transparency into the agent\'s decision-making process.',
-    },
+  intro: '## Your goal\n\nBy the end, you can distinguish a fixed workflow from an agentic loop and choose a control pattern that matches the task’s uncertainty.\n\n## Should support search be an agent?\n\nA straightforward question-answer request can often follow a fixed path: retrieve policy text, generate a response, and return a citation. A more open-ended task—such as finding an order, checking its status, and then deciding what help article applies—may need the system to choose among actions based on intermediate results.\n\nAn agent is not simply a model with a persona. It is a system in which a model or controller selects actions, receives observations, and continues toward a goal. Extra autonomy adds tool, state, and failure-management complexity, so start with the simplest workflow that meets the user need.',
+  stepsTitle: 'Choose a control pattern',
+  steps: [
+    { label: 'Define the task', description: 'List the goal, permitted data, possible actions, and what counts as completion.' },
+    { label: 'Check predictability', description: 'If every request follows the same steps, use a deterministic workflow. Consider a loop when intermediate results change the next useful action.' },
+    { label: 'Bound the loop', description: 'Set allowed tools, maximum steps, timeouts, and a stopping condition. Keep authorization outside model judgment.' },
+    { label: 'Test failure paths', description: 'Exercise missing data, tool errors, repeated actions, and requests that should stop or escalate.' },
   ],
-  quiz: {
-    id: 'ch07l01-quiz',
-    lessonId: 'ch07l01',
-    questions: [
-      {
-        id: 'ch07l01-q1',
-        type: 'multiple_choice',
-        prompt: 'What does the ReAct agent pattern combine?',
-        options: [
-          'Reading and writing',
-          'Reasoning and acting in an alternating loop',
-          'Retrieval and caching',
-          'Requests and responses',
-        ],
-        correctIndex: 1,
-        explanation: 'ReAct (Reason + Act) alternates between reasoning steps (thinking about what to do next) and action steps (executing tools), providing a transparent and effective framework for autonomous AI agents.',
-        points: 10,
-      },
-    ],
-    passingScore: 70,
+  firstCheck: {
+    prompt: 'A support request always needs the same retrieval and answer steps. What is the simplest starting design?',
+    options: ['A fixed workflow with explicit stages', 'An unrestricted autonomous agent', 'A multi-agent debate', 'A loop with no stopping condition'],
+    correctIndex: 0,
+    explanation: 'A deterministic workflow is easier to reason about when the task has a known sequence.',
   },
-}
+  continuation: '## Autonomy needs boundaries\n\nA bounded agent loop can choose from a small set of tools, act, inspect the result, and stop when it has enough information. Keep durable state explicit and distinguish model proposals from actions the application actually performed. A tool failure or uncertain result should lead to a defined retry, fallback, or human handoff—not an endless loop.\n\nEvaluate success rate, number of steps, tool errors, latency, and cost. Include cases where the best action is to stop, ask a clarifying question, or refuse. Compare the agent to a simpler workflow so the added flexibility proves its value.',
+  secondCheck: {
+    prompt: 'What is an important safeguard for an agent loop?',
+    options: ['A bounded action set and explicit stopping condition', 'Unlimited retries and tool permissions', 'Treating every model proposal as authorized', 'Hiding intermediate tool failures'],
+    correctIndex: 0,
+    explanation: 'Bounded actions and stops limit runaway behavior and clarify when control returns to the application or user.',
+  },
+  hint: { summary: 'Start deterministic; add a loop for a reason', content: 'Use an agent when the next action genuinely depends on observations. Do not add autonomy just because the model can call tools.' },
+  review: [
+    { prompt: 'What distinguishes an agentic loop from a fixed workflow?', options: ['The next action can depend on intermediate observations', 'It always uses multiple models', 'It has no application code', 'It never needs a stopping rule'], correctIndex: 0, explanation: 'Agentic control selects actions based on the task state and observations.' },
+    { prompt: 'Why start with the simplest workflow?', options: ['It reduces complexity when a fixed sequence already meets the need', 'It guarantees perfect accuracy', 'It allows unlimited actions', 'It removes evaluation'], correctIndex: 0, explanation: 'Simple workflows are often easier to test and operate when the task is predictable.' },
+    { prompt: 'What should bound an agent?', options: ['Allowed actions, step or time limits, and a stop condition', 'Only a longer prompt', 'Unlimited tool access', 'A persona description'], correctIndex: 0, explanation: 'Explicit boundaries help control cost, behavior, and failure handling.' },
+    { prompt: 'What should an evaluation compare?', options: ['The agent against a simpler baseline on success, cost, latency, and failures', 'Only the number of model calls', 'Only the most successful trace', 'The agent name'], correctIndex: 0, explanation: 'The added flexibility should justify its operational trade-offs.' },
+  ],
+})

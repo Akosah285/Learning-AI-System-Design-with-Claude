@@ -1,48 +1,42 @@
-import type { LessonData } from '../../../types'
+import { createShortLesson } from '../createShortLesson'
 
-export const lesson: LessonData = {
+export const lesson = createShortLesson({
   meta: {
     id: 'ch06l03',
     chapter: 6,
     lesson: 3,
     title: 'Evaluation & Benchmarking',
-    subtitle: 'Systematic approaches to evaluating fine-tuned models against baselines.',
-    estimatedMinutes: 20,
-    tags: ['evaluation', 'benchmarking', 'metrics'],
+    subtitle: 'Compare candidate models using task-specific tests and useful error analysis.',
+    estimatedMinutes: 10,
+    tags: ['evaluation', 'benchmarking', 'quality'],
     prerequisites: ['ch06l02'],
   },
-  blocks: [
-    {
-      type: 'text',
-      id: 'ch06l03-intro',
-      content: '## Evaluation & Benchmarking\n\nHow do you know if your fine-tuned model is actually better? Systematic evaluation requires **task-specific benchmarks**, **human evaluation protocols**, **automated metrics** (BLEU, ROUGE, BERTScore), and **A/B testing in production**.\n\nWe\'ll build an evaluation framework that compares fine-tuned models against base models, measures regression on general capabilities, and provides confidence in deployment decisions.',
-    },
-    {
-      type: 'hint',
-      id: 'ch06l03-hint1',
-      summary: 'Watch for catastrophic forgetting',
-      content: 'Fine-tuning can cause a model to lose general capabilities while gaining task-specific skills. Always evaluate on both your target task AND a set of general benchmarks to ensure the model hasn\'t degraded on important capabilities.',
-    },
+  intro: '## Your goal\n\nBy the end, you can design a small evaluation loop that compares a candidate model against a baseline and explains what an aggregate score misses.\n\n## Start with a product decision\n\nThe support assistant must answer policy questions accurately and identify when evidence is missing. A generic benchmark may not measure those behaviors. Build a representative set of questions with expected outcomes, define a scoring rubric, and include difficult cases such as conflicting sources and ambiguous requests.\n\nRun the current system and candidate with the same data and settings. Compare task quality, safety, latency, and cost. A score is useful only when its relationship to the user need is clear.',
+  stepsTitle: 'Run a model comparison',
+  steps: [
+    { label: 'Define success', description: 'Choose measurable criteria such as answer support, correct fallback, and source selection for the target task.' },
+    { label: 'Build representative cases', description: 'Include typical requests, important slices, edge cases, and examples of known failures.' },
+    { label: 'Compare consistently', description: 'Run baseline and candidate under matched conditions; use human review or calibrated automated grading.' },
+    { label: 'Inspect failures', description: 'Read incorrect outputs, group error types, and decide whether the next change should address data, prompts, retrieval, or model behavior.' },
   ],
-  quiz: {
-    id: 'ch06l03-quiz',
-    lessonId: 'ch06l03',
-    questions: [
-      {
-        id: 'ch06l03-q1',
-        type: 'multiple_choice',
-        prompt: 'What is catastrophic forgetting in the context of fine-tuning?',
-        options: [
-          'When the model forgets its API key',
-          'When the model loses general capabilities while gaining task-specific skills',
-          'When training data is accidentally deleted',
-          'When the model generates empty outputs',
-        ],
-        correctIndex: 1,
-        explanation: 'Catastrophic forgetting occurs when fine-tuning causes a model to lose its general capabilities while becoming better at the specific task. This is why you should always evaluate on both target tasks and general benchmarks.',
-        points: 10,
-      },
-    ],
-    passingScore: 70,
+  firstCheck: {
+    prompt: 'A candidate improves on a general benchmark but has not been tested on support policies. What is missing?',
+    options: ['Evaluation on representative examples from the target task', 'Another larger benchmark only', 'A model with more parameters', 'A decision to skip user requirements'],
+    correctIndex: 0,
+    explanation: 'General benchmarks do not replace testing the behavior the product requires.',
   },
-}
+  continuation: '## Read beyond the average\n\nBreak results down by task type, source quality, and risk. A high overall score can hide failures on rare but consequential policies. Review disagreement between automated graders and human reviewers, and keep a stable set for regression checks. If an automated judge is used, validate it on examples scored by people and document its limitations.\n\nAn evaluation loop continues after launch. Monitor quality signals and user reports, investigate changes in data or traffic, and add important failures to the test set. Do not tune against the evaluation set indefinitely without reserving fresh examples for an independent check.',
+  secondCheck: {
+    prompt: 'Why inspect individual failures after comparing aggregate scores?',
+    options: ['They reveal which user scenarios or stages still break', 'They always prove the candidate is worse', 'They remove the need for a baseline', 'They make metrics unnecessary'],
+    correctIndex: 0,
+    explanation: 'Error analysis turns a score into an actionable diagnosis and can expose high-risk slices.',
+  },
+  hint: { summary: 'Separate the score from the decision', content: 'Agree on acceptance criteria before comparing models. This reduces the temptation to redefine success after seeing the results.' },
+  review: [
+    { prompt: 'What makes an evaluation task-specific?', options: ['Its cases and criteria represent the product’s intended user behavior', 'It uses only a popular public benchmark', 'It has no examples', 'It measures parameter count'], correctIndex: 0, explanation: 'Evaluation should reflect what users need the system to do.' },
+    { prompt: 'What is an evaluation baseline?', options: ['A current system measured under the same conditions as a candidate', 'The largest model on the market', 'A training loss threshold', 'A random guess with no recorded score'], correctIndex: 0, explanation: 'A matched baseline makes candidate comparisons interpretable.' },
+    { prompt: 'Why calibrate an automated grader?', options: ['To understand whether its judgments align with human assessment', 'To eliminate all human review permanently', 'To guarantee zero bias', 'To increase API rate limits'], correctIndex: 0, explanation: 'Automated grading can be useful but should be checked against human judgments and known limitations.' },
+    { prompt: 'What should happen to important production failures?', options: ['Investigate them and add representative cases to future evaluation', 'Ignore them if the average score is high', 'Delete the logs immediately without review', 'Use them as training data without checking'], correctIndex: 0, explanation: 'Failures provide evidence for improving tests and system behavior, subject to privacy controls.' },
+  ],
+})

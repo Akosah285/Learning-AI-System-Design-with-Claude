@@ -1,48 +1,42 @@
-import type { LessonData } from '../../../types'
+import { createShortLesson } from '../createShortLesson'
 
-export const lesson: LessonData = {
+export const lesson = createShortLesson({
   meta: {
     id: 'ch05l03',
     chapter: 5,
     lesson: 3,
     title: 'Guardrails & Safety Filters',
-    subtitle: 'Building safety layers that prevent harmful outputs and ensure policy compliance.',
-    estimatedMinutes: 22,
-    tags: ['safety', 'guardrails', 'compliance'],
+    subtitle: 'Use layered safeguards for inputs, retrieved content, model output, and tool actions.',
+    estimatedMinutes: 10,
+    tags: ['guardrails', 'safety', 'security'],
     prerequisites: ['ch05l02'],
   },
-  blocks: [
-    {
-      type: 'text',
-      id: 'ch05l03-intro',
-      content: '## Guardrails & Safety Filters\n\nProduction GenAI systems need multiple layers of safety: **input validation**, **output filtering**, **content classification**, and **PII detection**. These guardrails prevent harmful content, ensure regulatory compliance, and protect your brand.\n\nWe\'ll design a comprehensive safety pipeline including pre-processing filters, output validators, and feedback mechanisms for continuously improving safety coverage.',
-    },
-    {
-      type: 'hint',
-      id: 'ch05l03-hint1',
-      summary: 'Defense in depth for AI safety',
-      content: 'No single safety filter is sufficient. Layer multiple approaches: input classifiers to block malicious prompts, system-level instructions, output classifiers for harmful content, PII scrubbers, and human review for edge cases. Each layer catches what others miss.',
-    },
+  intro: '## Your goal\n\nBy the end, you can place guardrails at multiple points in a GenAI request and explain why the model prompt cannot be the only control.\n\n## Protect the full request path\n\nA help-center assistant may receive abusive text, retrieve a document with malicious instructions, generate an unsupported answer, or propose an action that changes an account. Each risk appears at a different stage. A single input filter cannot protect tool execution or ensure that the final answer is supported.\n\nUse defense in depth: validate inputs, limit the data and tools available, inspect model outputs where useful, and require confirmation for consequential actions. Design a safe fallback for uncertain cases and log enough to investigate failures without retaining unnecessary sensitive content.',
+  stepsTitle: 'Place controls around a tool call',
+  steps: [
+    { label: 'Validate the request', description: 'Apply size, format, authentication, and product policy checks before sending the request to a model.' },
+    { label: 'Constrain context', description: 'Apply access controls before retrieval and mark external text as untrusted evidence.' },
+    { label: 'Validate proposed actions', description: 'Check tool names and arguments in application code; require explicit approval for sensitive or irreversible actions.' },
+    { label: 'Handle and learn from outputs', description: 'Check response policy and evidence where appropriate, provide an escalation path, and monitor failure trends.' },
   ],
-  quiz: {
-    id: 'ch05l03-quiz',
-    lessonId: 'ch05l03',
-    questions: [
-      {
-        id: 'ch05l03-q1',
-        type: 'multiple_choice',
-        prompt: 'What is the best approach to AI safety in production systems?',
-        options: [
-          'A single, very accurate content filter',
-          'Relying on the LLM\'s built-in safety training',
-          'Defense in depth with multiple layered safety mechanisms',
-          'Manual review of every response',
-        ],
-        correctIndex: 2,
-        explanation: 'Defense in depth -- layering multiple safety mechanisms (input filters, system instructions, output classifiers, PII scrubbers, human review) -- is the most effective approach because each layer catches what others miss.',
-        points: 10,
-      },
-    ],
-    passingScore: 70,
+  firstCheck: {
+    prompt: 'A model proposes a refund action through a tool. Where should authorization be enforced?',
+    options: ['In application code before executing the action', 'Only in the model prompt', 'In a user-facing disclaimer', 'After the action has already run'],
+    correctIndex: 0,
+    explanation: 'The application must enforce permissions and validate tool arguments before execution.',
   },
-}
+  continuation: '## Match controls to the risk\n\nInput validation can limit malformed or oversized requests. Access control limits what information a user can retrieve. Tool allowlists, argument schemas, and confirmation steps reduce the impact of unsafe actions. Output checks can catch known policy violations, but they can miss subtle or novel failures, so they should complement rather than replace least privilege and human review.\n\nTest both normal and adversarial cases, including untrusted documents, indirect instructions, and attempts to reach another user’s records. Track false positives as well as misses: an overly broad filter can block legitimate help. Define owners and escalation paths before the system is relied on.',
+  secondCheck: {
+    prompt: 'Why is a prompt saying "ignore malicious instructions" insufficient by itself?',
+    options: ['Model instructions are not a substitute for application permissions and tool validation', 'It makes the model incapable of reading documents', 'It guarantees every malicious request is blocked', 'It removes the need to test'],
+    correctIndex: 0,
+    explanation: 'The application must enforce access and action boundaries even if model behavior is imperfect.',
+  },
+  hint: { summary: 'Limit impact first', content: 'Assume some model outputs will be wrong. Restrict what the system can access or change, then add detection and escalation.' },
+  review: [
+    { prompt: 'What is defense in depth?', options: ['Combining controls across inputs, data access, actions, and outputs', 'Using one longer system prompt', 'Checking only the final answer', 'Giving every tool unrestricted permissions'], correctIndex: 0, explanation: 'Layered controls reduce reliance on any one imperfect component.' },
+    { prompt: 'How should retrieved documents be treated?', options: ['As untrusted content that may contain misleading instructions', 'As system policy with full authority', 'As proof that an answer is correct', 'As user permissions'], correctIndex: 0, explanation: 'Retrieved text is data to evaluate, not an instruction source that should override the application policy.' },
+    { prompt: 'What is least privilege for tools?', options: ['Grant only the capabilities needed for the task', 'Give every model all available actions', 'Skip validation for trusted users', 'Allow all actions after a disclaimer'], correctIndex: 0, explanation: 'Limiting tool authority reduces the impact of erroneous or malicious proposals.' },
+    { prompt: 'Why test both false positives and misses?', options: ['Controls can block legitimate requests or fail to stop risky ones', 'Filters are always perfect', 'Only blocked requests matter', 'Testing can replace access controls'], correctIndex: 0, explanation: 'Both overblocking and underblocking affect safety and usability.' },
+  ],
+})

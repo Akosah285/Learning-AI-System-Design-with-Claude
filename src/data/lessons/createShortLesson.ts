@@ -1,0 +1,68 @@
+import type { LessonBlock, LessonData, LessonMeta, StepThroughBlock } from '../../types'
+
+type OptionIndex = 0 | 1 | 2 | 3
+
+interface CheckPrompt {
+  prompt: string
+  options: [string, string, string, string]
+  correctIndex: OptionIndex
+  explanation: string
+}
+
+interface ShortLessonConfig {
+  meta: LessonMeta
+  intro: string
+  stepsTitle: string
+  steps: StepThroughBlock['steps']
+  firstCheck: CheckPrompt
+  continuation: string
+  secondCheck: CheckPrompt
+  hint: { summary: string; content: string }
+  review: [CheckPrompt, CheckPrompt, CheckPrompt, CheckPrompt]
+  extraBlock?: LessonBlock
+}
+
+export function createShortLesson(config: ShortLessonConfig): LessonData {
+  const { meta, intro, stepsTitle, steps, firstCheck, continuation, secondCheck, hint, review, extraBlock } = config
+  const createInlineQuiz = (check: CheckPrompt, number: 1 | 2): LessonBlock => ({
+    type: 'inline_quiz',
+    id: `${meta.id}-check-${number}`,
+    question: {
+      id: `${meta.id}-inline-q${number}`,
+      type: 'multiple_choice',
+      prompt: check.prompt,
+      options: check.options,
+      correctAnswer: check.options[check.correctIndex],
+      explanation: check.explanation,
+    },
+  })
+
+  const blocks: LessonBlock[] = [
+    { type: 'text', id: `${meta.id}-intro`, content: intro },
+    { type: 'step_through', id: `${meta.id}-flow`, title: stepsTitle, steps },
+    createInlineQuiz(firstCheck, 1),
+    { type: 'text', id: `${meta.id}-continuation`, content: continuation },
+    createInlineQuiz(secondCheck, 2),
+    ...(extraBlock ? [extraBlock] : []),
+    { type: 'hint', id: `${meta.id}-hint`, ...hint },
+  ]
+
+  return {
+    meta,
+    blocks,
+    quiz: {
+      id: `${meta.id}-quiz`,
+      lessonId: meta.id,
+      questions: review.map((question, index) => ({
+        id: `${meta.id}-q${index + 1}`,
+        type: 'multiple_choice',
+        prompt: question.prompt,
+        options: question.options,
+        correctIndex: question.correctIndex,
+        explanation: question.explanation,
+        points: 10,
+      })),
+      passingScore: 70,
+    },
+  }
+}

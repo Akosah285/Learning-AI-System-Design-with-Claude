@@ -1,48 +1,56 @@
-import type { LessonData } from '../../../types'
+import { createShortLesson } from '../createShortLesson'
 
-export const lesson: LessonData = {
+export const lesson = createShortLesson({
   meta: {
     id: 'ch10l01',
     chapter: 10,
     lesson: 1,
     title: 'Estimation Fundamentals',
-    subtitle: 'Core techniques for back-of-envelope calculations in system design interviews.',
-    estimatedMinutes: 18,
-    tags: ['estimation', 'math', 'fundamentals'],
+    subtitle: 'Build a transparent first estimate using units, explicit assumptions, and simple math.',
+    estimatedMinutes: 10,
+    tags: ['estimation', 'throughput', 'capacity'],
     prerequisites: [],
   },
-  blocks: [
-    {
-      type: 'text',
-      id: 'ch10l01-intro',
-      content: '## Estimation Fundamentals\n\nBack-of-envelope estimation is a critical interview skill. You need to quickly estimate **throughput**, **storage**, **bandwidth**, and **cost** for GenAI systems using reasonable assumptions and simple arithmetic.\n\nWe\'ll cover the essential numbers you should memorize (token costs, GPU FLOPS, network bandwidth), estimation frameworks, and practice with common GenAI scenarios.',
-    },
-    {
-      type: 'hint',
-      id: 'ch10l01-hint1',
-      summary: 'Round aggressively, show your work',
-      content: 'Interviewers care about your process, not exact numbers. Round to powers of 10, state your assumptions clearly, and show each step. Being off by 2x is fine; being off by 100x suggests a flawed mental model.',
-    },
+  intro: '## Your goal\n\nBy the end, you can estimate average request rate and in-flight work, and explain why those numbers are not a complete capacity plan.\n\n## Estimate before choosing infrastructure\n\nSuppose a help-center assistant serves 100,000 questions per day. Divide by 86,400 seconds to estimate about 1.16 requests per second on average. If each request takes two seconds on average, Little’s Law gives about 2.3 requests in the system on average: concurrency ≈ throughput × time.\n\nThis is a starting point, not peak capacity. Traffic may arrive in bursts, requests can vary greatly in length, and model inference has its own queue and generation time. State assumptions and keep units visible so someone can adjust the estimate.',
+  stepsTitle: 'Make an estimate easy to review',
+  steps: [
+    { label: 'Define the boundary', description: 'Decide whether you are counting user requests, model calls, or all work across the system.' },
+    { label: 'Write the assumptions', description: 'Use daily volume, seconds per day, average duration, and any peak factor you assume.' },
+    { label: 'Calculate with units', description: 'Convert requests per day to requests per second, then multiply by average time for average in-flight requests.' },
+    { label: 'Add uncertainty', description: 'Call out burstiness, long-tail requests, retries, and which measurements would refine the estimate.' },
   ],
-  quiz: {
-    id: 'ch10l01-quiz',
-    lessonId: 'ch10l01',
-    questions: [
-      {
-        id: 'ch10l01-q1',
-        type: 'multiple_choice',
-        prompt: 'What is most important in back-of-envelope estimation during interviews?',
-        options: [
-          'Getting the exact number right',
-          'Using a calculator',
-          'Showing your reasoning process and stating assumptions clearly',
-          'Memorizing all possible answers',
-        ],
-        correctIndex: 2,
-        explanation: 'Interviewers care most about your reasoning process, clear assumptions, and logical derivation. Being off by a small factor is acceptable; what matters is demonstrating a sound mental model and structured approach.',
-        points: 10,
-      },
-    ],
-    passingScore: 70,
+  firstCheck: {
+    prompt: 'What does Little’s Law estimate when given throughput and average time in the system?',
+    options: ['Average in-flight work', 'Maximum possible throughput', 'The model’s parameter count', 'A guaranteed p99 latency'],
+    correctIndex: 0,
+    explanation: 'For a stable system and consistent boundaries, average work in the system is throughput multiplied by average time.',
   },
-}
+  continuation: '## Average is not peak\n\nAverages help compare scale, but they do not reveal burst capacity or tail latency. Apply a stated peak-to-average assumption for a first estimate, then use measured traffic to validate it. Make clear whether the peak factor applies to user requests or downstream model calls; one request can trigger multiple internal operations.\n\nFor inference, also estimate prompt and output token rates, concurrency, and the target latency. Capacity tests should use representative input lengths and request mix. Use the estimate to decide what to measure next, not to claim exact hardware requirements.',
+  secondCheck: {
+    prompt: 'Why is average request rate not enough to size a production system?',
+    options: ['Bursts and variable request duration can create higher peak concurrency', 'Average rate already equals peak by definition', 'It includes all possible retries', 'It proves the model fits in memory'],
+    correctIndex: 0,
+    explanation: 'Production demand varies over time, and requests can hold resources for different durations.',
+  },
+  hint: { summary: 'Carry units through the math', content: 'Write requests/day ÷ seconds/day = requests/second. For average in-flight work, requests/second × seconds = requests.' },
+  extraBlock: {
+    type: 'estimation_calc',
+    id: 'ch10l01-little-law-calc',
+    title: 'Try Little’s Law',
+    scenario: 'Assume a steady workload. Estimate average in-flight requests from request rate and average time in the system.',
+    fields: [
+      { id: 'requestRate', label: 'Request rate', unit: 'requests/second', defaultValue: 10 },
+      { id: 'averageTime', label: 'Average time', unit: 'seconds', defaultValue: 2 },
+    ],
+    formulas: [
+      { id: 'inFlight', label: 'Average in-flight requests', expression: 'requestRate * averageTime', unit: 'requests', expectedRange: { min: 18, max: 22 } },
+    ],
+    explanation: 'Little’s Law gives L = λW for a stable system with consistently defined boundaries. This estimates average in-flight work, not peak concurrency or tail latency.',
+  },
+  review: [
+    { prompt: 'What is the average rate for 100,000 requests per day?', options: ['About 1.16 requests per second', 'About 11.6 requests per second', 'About 100 requests per second', 'About 1,160 requests per second'], correctIndex: 0, explanation: 'Divide 100,000 by 86,400 seconds per day to get approximately 1.16 requests per second.' },
+    { prompt: 'What is Little’s Law in this context?', options: ['Average in-flight work = throughput × average time', 'Peak work = model size × token price', 'Latency = storage ÷ users', 'Throughput = average time × retries'], correctIndex: 0, explanation: 'The relationship estimates average work in a stable system when boundaries are consistent.' },
+    { prompt: 'Does average in-flight work equal peak concurrency?', options: ['No; bursts and request variation can make peaks higher', 'Yes, by definition', 'Only for GPU workloads', 'Only when output length is zero'], correctIndex: 0, explanation: 'Averages do not represent every peak or tail behavior.' },
+    { prompt: 'Why state assumptions?', options: ['They let others understand and adjust the estimate', 'They make it exact', 'They replace load tests', 'They guarantee capacity'], correctIndex: 0, explanation: 'Transparent assumptions make an estimate discussable and testable.' },
+  ],
+})

@@ -1,48 +1,42 @@
-import type { LessonData } from '../../../types'
+import { createShortLesson } from '../createShortLesson'
 
-export const lesson: LessonData = {
+export const lesson = createShortLesson({
   meta: {
     id: 'ch09l03',
     chapter: 9,
     lesson: 3,
     title: 'Monitoring & Observability',
-    subtitle: 'Building comprehensive monitoring for GenAI systems in production.',
-    estimatedMinutes: 20,
-    tags: ['monitoring', 'observability', 'production'],
+    subtitle: 'Trace multi-stage AI requests while measuring service health and protecting sensitive data.',
+    estimatedMinutes: 9,
+    tags: ['monitoring', 'observability', 'SLO'],
     prerequisites: ['ch09l02'],
   },
-  blocks: [
-    {
-      type: 'text',
-      id: 'ch09l03-intro',
-      content: '## Monitoring & Observability\n\nGenAI systems require monitoring beyond traditional metrics. You need to track **output quality** (hallucination rates, relevance scores), **cost per request**, **latency distributions**, **token usage**, and **safety filter triggers**.\n\nWe\'ll design an observability stack for GenAI systems covering logging, metrics, traces, alerting, and dashboards that give you real-time visibility into system health and quality.',
-    },
-    {
-      type: 'hint',
-      id: 'ch09l03-hint1',
-      summary: 'Log prompts and completions (carefully)',
-      content: 'Logging full prompts and completions is invaluable for debugging but raises privacy concerns. Implement tiered logging: metadata always, full content in debug mode with PII redaction, and ensure logs comply with your data retention policies.',
-    },
+  intro: '## Your goal\n\nBy the end, you can outline a trace for a GenAI request and choose useful service and quality signals without logging everything.\n\n## See where a request went\n\nA support answer may include authentication, retrieval, a model call, and a tool lookup. A trace links these operations into one request path; spans describe individual units of work and their timing. Without that context, a slow answer can be hard to distinguish from a slow retriever, queue, model, or external tool.\n\nTrack request volume, latency distributions, errors, token use, and resource saturation. Add quality signals such as retrieval success or user feedback where they can be measured responsibly. Observability should help diagnose issues without turning logs into an uncontrolled store of user content.',
+  stepsTitle: 'Trace one answer end to end',
+  steps: [
+    { label: 'Create a request trace', description: 'Use a correlation identifier to link the application request with retrieval, model, and tool operations.' },
+    { label: 'Record span details', description: 'Capture duration, outcome, and safe operational attributes for each stage.' },
+    { label: 'Connect service goals', description: 'Compare latency and error rates with the service-level objectives relevant to users.' },
+    { label: 'Protect telemetry', description: 'Redact or minimize sensitive content, restrict log access, and define retention before production use.' },
   ],
-  quiz: {
-    id: 'ch09l03-quiz',
-    lessonId: 'ch09l03',
-    questions: [
-      {
-        id: 'ch09l03-q1',
-        type: 'multiple_choice',
-        prompt: 'What unique metric should GenAI systems monitor beyond traditional system metrics?',
-        options: [
-          'CPU temperature',
-          'Output quality metrics like hallucination rates and relevance scores',
-          'Network packet loss only',
-          'Disk I/O exclusively',
-        ],
-        correctIndex: 1,
-        explanation: 'GenAI systems need to monitor output quality metrics (hallucination rates, relevance scores, safety filter triggers) in addition to traditional system metrics, as these directly impact the user experience and system reliability.',
-        points: 10,
-      },
-    ],
-    passingScore: 70,
+  firstCheck: {
+    prompt: 'A response is slow, but the end-to-end duration alone does not reveal why. What helps most?',
+    options: ['A trace with separate retrieval, model, and tool spans', 'More unstructured prompt logs', 'Only a daily average', 'A new model without measurement'],
+    correctIndex: 0,
+    explanation: 'Per-stage spans show where time was spent and help identify the bottleneck.',
   },
-}
+  continuation: '## Monitor quality with care\n\nOperational metrics can show a service is available while answers are poor. Use task-appropriate quality measures, sampled human review, and user feedback to detect behavior changes. Define an SLO around the service outcome, such as latency or successful completion, and alert on meaningful sustained problems rather than every transient variation.\n\nDo not put full prompts, retrieved documents, or personal data into telemetry by default. Prefer counts, IDs, timings, and redacted attributes; sample or secure any content needed for debugging. Limit retention and access, and make sure operators know how to investigate a trace without exposing unnecessary data.',
+  secondCheck: {
+    prompt: 'Why should observability avoid collecting every full prompt and response by default?',
+    options: ['They may contain sensitive data and increase exposure and retention risk', 'Raw text never helps debugging', 'Telemetry cannot store strings', 'It always increases model accuracy'],
+    correctIndex: 0,
+    explanation: 'Collect the minimum useful data and protect any content retained for investigation.',
+  },
+  hint: { summary: 'Separate service health from answer quality', content: 'A low error rate does not prove the model is useful. Track both operational objectives and task-specific quality signals.' },
+  review: [
+    { prompt: 'What does distributed tracing help connect?', options: ['Operations across a single request path', 'Only model training data', 'All users’ private content', 'A prompt to a permanent model change'], correctIndex: 0, explanation: 'A trace links work across services and components for diagnosis.' },
+    { prompt: 'What is a span?', options: ['A timed unit of work within a trace', 'A model token budget', 'A database authorization rule', 'A cache invalidation method'], correctIndex: 0, explanation: 'Spans represent individual operations and their timing or outcome.' },
+    { prompt: 'Why monitor quality separately from availability?', options: ['A service can respond successfully with an incorrect or unhelpful answer', 'Availability always measures correctness', 'Quality is the same as throughput', 'A healthy server guarantees grounding'], correctIndex: 0, explanation: 'Service health and model-task quality describe different outcomes.' },
+    { prompt: 'What is a privacy-aware telemetry practice?', options: ['Minimize and protect sensitive content while retaining useful operational signals', 'Log all user text forever', 'Share traces broadly', 'Disable retention controls'], correctIndex: 0, explanation: 'Data minimization and access controls reduce telemetry risk while preserving diagnostic value.' },
+  ],
+})

@@ -1,48 +1,42 @@
-import type { LessonData } from '../../../types'
+import { createShortLesson } from '../createShortLesson'
 
-export const lesson: LessonData = {
+export const lesson = createShortLesson({
   meta: {
     id: 'ch05l01',
     chapter: 5,
     lesson: 1,
     title: 'Prompt Design Patterns',
-    subtitle: 'Proven patterns for crafting effective prompts that produce reliable outputs.',
-    estimatedMinutes: 20,
-    tags: ['prompts', 'patterns', 'design'],
+    subtitle: 'Write prompts that clearly express a task, inputs, and expected output.',
+    estimatedMinutes: 9,
+    tags: ['prompts', 'design', 'outputs'],
     prerequisites: [],
   },
-  blocks: [
-    {
-      type: 'text',
-      id: 'ch05l01-intro',
-      content: '## Prompt Design Patterns\n\nPrompt engineering is both an art and a science. Effective prompts follow established patterns: **few-shot examples**, **chain-of-thought reasoning**, **role assignment**, and **structured output formatting**.\n\nIn this lesson, we\'ll explore the most important prompt design patterns, when to use each, and how to combine them for complex GenAI system behaviors.',
-    },
-    {
-      type: 'hint',
-      id: 'ch05l01-hint1',
-      summary: 'Chain-of-thought improves reasoning',
-      content: 'Adding "Let\'s think step by step" or providing worked examples with reasoning steps can dramatically improve LLM performance on complex tasks. This is especially effective for math, logic, and multi-step planning problems.',
-    },
+  intro: '## Your goal\n\nBy the end, you can turn a vague instruction into a clear prompt with a task, relevant context, constraints, and an output shape.\n\n## Improve one support prompt\n\nA prompt such as "Answer this question" leaves the model to guess the role, evidence, and format. A better prompt states that the model should answer using the supplied policy excerpt, say when the excerpt is insufficient, and return a concise answer with the source title. Put variable user text and retrieved content in clearly labeled fields so the request is understandable and easier to inspect.\n\nPrompt structure helps communicate intent, but it does not make the model deterministic or secure. Evaluate the result on representative queries and treat external content as untrusted.',
+  stepsTitle: 'Build a task prompt',
+  steps: [
+    { label: 'State the task', description: 'Describe the job in plain language, such as answering a policy question from supplied evidence.' },
+    { label: 'Supply context', description: 'Include only the relevant policy passages, the user question, and any required audience context.' },
+    { label: 'Set boundaries', description: 'Ask the model to acknowledge missing evidence and avoid inventing details beyond the supplied source.' },
+    { label: 'Specify the output', description: 'Request a concise answer and source reference in a format the application can validate.' },
   ],
-  quiz: {
-    id: 'ch05l01-quiz',
-    lessonId: 'ch05l01',
-    questions: [
-      {
-        id: 'ch05l01-q1',
-        type: 'multiple_choice',
-        prompt: 'Which prompt pattern is most effective for improving LLM reasoning on complex tasks?',
-        options: [
-          'Using shorter prompts',
-          'Chain-of-thought prompting',
-          'Removing all examples',
-          'Using only system messages',
-        ],
-        correctIndex: 1,
-        explanation: 'Chain-of-thought prompting, which encourages the model to show its reasoning steps, dramatically improves performance on complex reasoning tasks like math, logic, and multi-step planning.',
-        points: 10,
-      },
-    ],
-    passingScore: 70,
+  firstCheck: {
+    prompt: 'Which prompt is more testable?',
+    options: ['Answer from the supplied policy; if it is insufficient, say so and return the source title', 'Be smart and helpful', 'Always make the user happy', 'Answer confidently no matter what'],
+    correctIndex: 0,
+    explanation: 'The first instruction identifies evidence, fallback behavior, and expected output, which can be evaluated.',
   },
-}
+  continuation: '## Use patterns, then test them\n\nExamples can demonstrate the desired style or output format, especially when labels are ambiguous. Structured inputs can reduce confusion between instructions and user-supplied data. Keep prompts readable and versioned, and avoid adding long instructions that do not change the desired behavior.\n\nPrompt wording alone cannot guarantee correctness or prevent misuse. The application must enforce permissions, validate tool arguments, and check structured outputs. Run tests on common requests, edge cases, conflicting evidence, and malicious inputs. When behavior is wrong, classify the failure before adding another instruction: it may be a data, retrieval, model, or product issue.',
+  secondCheck: {
+    prompt: 'What is the best reason to add an example to a prompt?',
+    options: ['It demonstrates a desired behavior that is hard to describe precisely', 'It guarantees the output will never vary', 'It replaces authorization checks', 'It removes the need for evaluation'],
+    correctIndex: 0,
+    explanation: 'Examples can make ambiguous expectations concrete, but their effect still needs evaluation.',
+  },
+  hint: { summary: 'Keep instructions and data distinct', content: 'Label task instructions, retrieved evidence, and the user question clearly. This improves readability but is not a security boundary.' },
+  review: [
+    { prompt: 'What belongs in a well-scoped prompt?', options: ['Task, relevant context, constraints, and expected output', 'Every document regardless of relevance', 'Secrets the model may need to infer', 'Only a request to be helpful'], correctIndex: 0, explanation: 'A clear prompt communicates what to do, with which context, under what constraints, and in what form.' },
+    { prompt: 'What can examples help with?', options: ['Showing a desired format or behavior', 'Guaranteeing correctness', 'Enforcing data access', 'Removing the need for version control'], correctIndex: 0, explanation: 'Examples make expectations concrete; they do not guarantee model behavior.' },
+    { prompt: 'Are delimiters a security boundary?', options: ['No; application controls and validation are still required', 'Yes, they block every prompt injection', 'Yes, they replace authorization', 'Only when the model is large'], correctIndex: 0, explanation: 'Delimiters aid structure but do not prevent malicious content from influencing a model.' },
+    { prompt: 'How should a prompt change be judged?', options: ['Run it against representative and edge-case evaluations', 'Choose the version with the most text', 'Trust one successful output', 'Remove all regression cases'], correctIndex: 0, explanation: 'A prompt change should be measured against the intended task and known failure cases.' },
+  ],
+})

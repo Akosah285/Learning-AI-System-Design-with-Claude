@@ -1,48 +1,42 @@
-import type { LessonData } from '../../../types'
+import { createShortLesson } from '../createShortLesson'
 
-export const lesson: LessonData = {
+export const lesson = createShortLesson({
   meta: {
     id: 'ch08l02',
     chapter: 8,
     lesson: 2,
     title: 'Vision-Language Models',
-    subtitle: 'Building systems that understand and reason about both images and text.',
-    estimatedMinutes: 22,
-    tags: ['VLM', 'multimodal', 'vision'],
+    subtitle: 'Design image-and-text flows that account for visual ambiguity, resolution, and privacy.',
+    estimatedMinutes: 9,
+    tags: ['vision', 'multimodal', 'evaluation'],
     prerequisites: ['ch08l01'],
   },
-  blocks: [
-    {
-      type: 'text',
-      id: 'ch08l02-intro',
-      content: '## Vision-Language Models\n\nVision-language models (VLMs) like **GPT-4V**, **Claude Vision**, and **LLaVA** can process both images and text, enabling applications like **visual Q&A**, **document understanding**, **image captioning**, and **visual reasoning**.\n\nWe\'ll design systems that leverage VLMs for production use cases, covering image preprocessing, multi-turn visual conversations, and handling the unique latency and cost characteristics of multimodal inputs.',
-    },
-    {
-      type: 'hint',
-      id: 'ch08l02-hint1',
-      summary: 'Image tokens are expensive',
-      content: 'Images are tokenized into hundreds or thousands of tokens (e.g., a 1024x1024 image may consume ~765 tokens in GPT-4V). This significantly impacts cost and context window usage. Consider image resizing, cropping to regions of interest, and caching visual embeddings.',
-    },
+  intro: '## Your goal\n\nBy the end, you can trace an image question through a vision-language model and identify what should be evaluated beyond fluent text.\n\n## Ask about a product photo\n\nA customer uploads a picture of a damaged package and asks whether the item is broken. The application validates the file, checks access and size limits, and sends the image with the question to a vision-language model. Depending on the architecture, the image may be encoded as patches or another visual representation. The answer can still miss a small detail or misread the scene.\n\nImage content is user input. Protect it as sensitive data where appropriate, and do not let text embedded in an image override application instructions. Define when the system should ask for another photo or hand off to a human.',
+  stepsTitle: 'Trace an image question',
+  steps: [
+    { label: 'Validate the media', description: 'Check type, dimensions, size, and user permissions before processing or storing an image.' },
+    { label: 'Pair image and task', description: 'Send the visual input with a precise question and any relevant context; avoid unrelated personal data.' },
+    { label: 'Interpret cautiously', description: 'The model may identify objects or describe relationships, but ambiguity and fine details can lead to errors.' },
+    { label: 'Act on evidence', description: 'Ask for clarification or human review when the image is unclear or the decision has significant consequences.' },
   ],
-  quiz: {
-    id: 'ch08l02-quiz',
-    lessonId: 'ch08l02',
-    questions: [
-      {
-        id: 'ch08l02-q1',
-        type: 'multiple_choice',
-        prompt: 'Why is image preprocessing important for vision-language model systems?',
-        options: [
-          'Images don\'t need preprocessing',
-          'To make images look better',
-          'Because images consume many tokens, impacting cost and context window',
-          'To convert images to text before processing',
-        ],
-        correctIndex: 2,
-        explanation: 'Images are tokenized into hundreds or thousands of tokens, significantly impacting cost and context window usage. Preprocessing (resizing, cropping) helps manage these costs while maintaining the visual information needed for the task.',
-        points: 10,
-      },
-    ],
-    passingScore: 70,
+  firstCheck: {
+    prompt: 'The image is blurry and the model cannot tell whether a seal is broken. What is a useful next step?',
+    options: ['Ask for a clearer image or route to an appropriate review path', 'Treat a fluent answer as certain', 'Infer the answer from the user’s tone', 'Disable media validation'],
+    correctIndex: 0,
+    explanation: 'When visual evidence is insufficient, request better input or use a defined human fallback rather than pretending certainty.',
   },
-}
+  continuation: '## Evaluate the visual task itself\n\nTest images that reflect the real capture conditions: varied lighting, orientation, occlusion, resolution, and relevant edge cases. Score the actual decision or description the product needs, not just whether the response sounds plausible. Break down errors by image type and user scenario, and ensure the evaluation set is handled with appropriate privacy protections.\n\nHigher resolution or more image crops may improve access to details but can increase latency, memory, or cost. Compare settings under the target workload and document their limits. If the task is important, provide a path for users to correct the model or request human assistance.',
+  secondCheck: {
+    prompt: 'What is the best way to assess a vision-language model for package-damage triage?',
+    options: ['Evaluate decisions on representative images and capture conditions', 'Use only text-only benchmark scores', 'Check whether answers are long', 'Assume image resolution fixes all errors'],
+    correctIndex: 0,
+    explanation: 'Evaluation should reflect the visual conditions and outcome the product actually needs.',
+  },
+  hint: { summary: 'Plan for visual uncertainty', content: 'A model can describe an image convincingly and still miss a relevant detail. Define confidence, clarification, and human-review paths.' },
+  review: [
+    { prompt: 'What does a vision-language model receive?', options: ['Visual input together with a language task or context', 'Only database permissions', 'Only a text embedding', 'A guarantee of visual correctness'], correctIndex: 0, explanation: 'The model combines image information with text instructions or questions.' },
+    { prompt: 'What can higher image resolution change?', options: ['Detail available and the compute or memory required', 'Authorization policy', 'The number of users', 'Whether output needs evaluation'], correctIndex: 0, explanation: 'Higher resolution can expose more detail but also increase resource requirements.' },
+    { prompt: 'What is a safe response to ambiguous visual evidence?', options: ['Ask for clarification or use a defined fallback', 'Invent a likely detail', 'Treat confidence as certainty', 'Remove user controls'], correctIndex: 0, explanation: 'Uncertainty should lead to clarification or review when the product decision depends on it.' },
+    { prompt: 'How should visual quality be measured?', options: ['Against the intended task on representative images', 'By answer fluency alone', 'By model size', 'By upload time only'], correctIndex: 0, explanation: 'The metric should match the visual behavior users rely on.' },
+  ],
+})

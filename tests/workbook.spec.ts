@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { CURRICULUM } from '../src/data/curriculum'
+import { LESSONS } from '../src/data/lessons'
 import { lesson } from '../src/data/lessons/ch01/lesson1'
 import { lesson as ch02l01 } from '../src/data/lessons/ch02/lesson1'
 import { lesson as ch02l02 } from '../src/data/lessons/ch02/lesson2'
@@ -56,11 +57,11 @@ test('mobile chapter navigation and lesson layouts reflow without horizontal pag
 
 test('lesson controls and quiz completion preserve progress and return keyboard focus', async ({ page }) => {
   await page.goto('/#/lesson/ch01l01')
-  const step = page.getByRole('region', { name: 'Discriminative Models — Step by Step' })
+  const step = page.getByRole('region', { name: 'Match the model to the job' })
   await step.getByRole('button', { name: 'Next', exact: true }).click()
-  await expect(step.getByText('Support Vector Machines (SVMs)', { exact: true })).toBeVisible()
+  await expect(step.getByText('Route the request', { exact: true })).toBeVisible()
   const inlineQuiz = page.getByRole('region', { name: 'Check your understanding' }).first()
-  await inlineQuiz.getByRole('button', { name: 'Support Vector Machines', exact: true }).click()
+  await inlineQuiz.getByRole('button', { name: 'A classifier that predicts a category', exact: true }).click()
   await inlineQuiz.getByRole('button', { name: 'Check answer', exact: true }).click()
   await expect(inlineQuiz.getByText('Correct', { exact: true })).toBeVisible()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
@@ -188,5 +189,51 @@ test('chapter 3 lessons teach a RAG pipeline in short, testable sessions', async
     await dialog.getByRole('button', { name: 'Submit answers' }).click()
     await expect(dialog.getByText('100%', { exact: true })).toBeVisible()
     await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
+  }
+})
+
+test('estimation calculators and mock interviews support focused practice', async ({ page }) => {
+  for (const lessonId of ['ch10l01', 'ch10l02', 'ch10l03']) {
+    await page.goto(`/#/lesson/${lessonId}`)
+    await page.getByRole('button', { name: 'Validate', exact: true }).click()
+    await expect(page.getByText('All estimates are within the expected range', { exact: true })).toBeVisible()
+  }
+
+  await page.goto('/#/lesson/ch11l01')
+  await page.getByRole('button', { name: 'Start interview', exact: true }).click()
+  await expect(page.getByRole('textbox', { name: 'Your notes and solution' })).toBeVisible()
+  await page.getByRole('button', { name: 'Finish', exact: true }).click()
+  await page.getByRole('button', { name: 'Reveal model answer', exact: true }).click()
+  await expect(page.getByText('Model answer', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Show rubric', exact: true }).click()
+  await expect(page.getByText('Requirements', { exact: true })).toBeVisible()
+})
+
+test('every lesson follows the short-session learning contract', () => {
+  for (const chapter of CURRICULUM) {
+    for (const item of chapter.lessons) {
+      const lesson = LESSONS[item.lessonId]
+      const text = lesson.blocks.filter(block => block.type === 'text')
+      const proseWords = text.reduce((count, block) => count + block.content.split(/\s+/).filter(Boolean).length, 0)
+      const specialBlockType = chapter.chapterNum === 10
+        ? 'estimation_calc'
+        : chapter.chapterNum === 11
+          ? 'mock_interview'
+          : undefined
+
+      expect(lesson.meta.id).toBe(item.lessonId)
+      expect(lesson.meta.estimatedMinutes).toBeLessThanOrEqual(10)
+      expect(proseWords).toBeGreaterThanOrEqual(150)
+      expect(proseWords).toBeLessThanOrEqual(350)
+      expect(lesson.blocks.length).toBeLessThanOrEqual(specialBlockType ? 8 : 7)
+      expect(text).toHaveLength(2)
+      expect(text.some(block => block.content.startsWith('## Your goal'))).toBe(true)
+      expect(lesson.blocks.filter(block => block.type === 'step_through')).toHaveLength(1)
+      expect(lesson.blocks.filter(block => block.type === 'inline_quiz')).toHaveLength(2)
+      expect(lesson.blocks.filter(block => block.type === 'hint')).toHaveLength(1)
+      expect(lesson.blocks.filter(block => block.type === 'estimation_calc' || block.type === 'mock_interview')
+        .map(block => block.type)).toEqual(specialBlockType ? [specialBlockType] : [])
+      expect(lesson.quiz.questions).toHaveLength(4)
+    }
   }
 })

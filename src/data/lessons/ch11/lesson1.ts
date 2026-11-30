@@ -1,48 +1,60 @@
-import type { LessonData } from '../../../types'
+import { createShortLesson } from '../createShortLesson'
 
-export const lesson: LessonData = {
+export const lesson = createShortLesson({
   meta: {
     id: 'ch11l01',
     chapter: 11,
     lesson: 1,
     title: 'Design a ChatBot Platform',
-    subtitle: 'End-to-end system design for a scalable, multi-tenant chatbot platform.',
-    estimatedMinutes: 30,
+    subtitle: 'Practice scoping a multi-tenant assistant and reasoning through its request path.',
+    estimatedMinutes: 10,
     tags: ['mock-interview', 'chatbot', 'design'],
     prerequisites: [],
   },
-  blocks: [
-    {
-      type: 'text',
-      id: 'ch11l01-intro',
-      content: '## Design a ChatBot Platform\n\nIn this mock interview, we\'ll design a **multi-tenant chatbot platform** similar to ChatGPT or Claude. The system must handle millions of concurrent conversations, support multiple LLM backends, manage conversation history, and provide real-time streaming responses.\n\nWe\'ll walk through the complete interview framework: requirements, high-level design, deep dives on key components, and trade-off discussions.',
-    },
-    {
-      type: 'hint',
-      id: 'ch11l01-hint1',
-      summary: 'Key design considerations',
-      content: 'Focus on: (1) Conversation state management across sessions, (2) Streaming architecture for real-time token delivery, (3) Multi-model support and routing, (4) Rate limiting per user/tenant, (5) Conversation memory and context window management.',
-    },
+  intro: '## Your goal\n\nBy the end, you can frame a chatbot platform interview around tenant isolation, conversation state, streaming, and model-service reliability.\n\n## Start with the people and product\n\nA company wants a chatbot that multiple customer organizations can configure. Before drawing services, clarify who can create bots, what data each tenant may connect, how users authenticate, and whether responses need citations or tool actions. Ask for expected traffic, latency targets, availability needs, and how conversation history should be retained.\n\nA possible high-level path is client, API gateway, conversation service, model router, retrieval or tools, and a response stream. Keep tenant identity and authorization attached to every data access. Then choose one design risk—such as conversation state or model overload—to explore in depth.',
+  stepsTitle: 'Frame the platform',
+  steps: [
+    { label: 'Scope the product', description: 'Clarify tenant setup, end-user flows, supported data sources, and whether bots may call tools.' },
+    { label: 'Draw the request path', description: 'Show authentication, conversation state, model routing, retrieval or tools, and streaming response delivery.' },
+    { label: 'Deep-dive on isolation', description: 'Explain how tenant identity scopes configuration, history, retrieval results, and operational controls.' },
+    { label: 'Close with operations', description: 'State latency and capacity assumptions, overload behavior, evaluation signals, and open questions.' },
   ],
-  quiz: {
-    id: 'ch11l01-quiz',
-    lessonId: 'ch11l01',
-    questions: [
-      {
-        id: 'ch11l01-q1',
-        type: 'multiple_choice',
-        prompt: 'What is the most critical architectural decision when designing a chatbot platform?',
-        options: [
-          'Choosing the database color scheme',
-          'Streaming architecture for real-time token delivery and conversation state management',
-          'Using the newest JavaScript framework',
-          'Making the logo animated',
-        ],
-        correctIndex: 1,
-        explanation: 'The most critical decisions involve streaming architecture (for real-time user experience), conversation state management (for multi-turn interactions), and model routing (for cost and quality optimization).',
-        points: 10,
-      },
-    ],
-    passingScore: 70,
+  firstCheck: {
+    prompt: 'What should be clarified early for a multi-tenant chatbot?',
+    options: ['Tenant boundaries, user roles, data access, and product tasks', 'The preferred programming language only', 'A model vendor before requirements', 'The logo design'],
+    correctIndex: 0,
+    explanation: 'Tenant boundaries and user needs shape data isolation and system behavior.',
   },
-}
+  continuation: '## Design for ongoing conversations\n\nConversation history can grow beyond a model context window. Decide what to retain, how to summarize or select relevant history, and how to let users delete it. Stream responses to improve perceived responsiveness, but define behavior when generation fails mid-stream. Apply quotas per tenant so a high-volume customer does not consume all shared capacity.\n\nEvaluate answer quality, tenant isolation, time to first token, completion latency, and error rates. If the platform supports multiple models, route according to task fit and availability, with a fallback that preserves safety and clearly communicates limitations.',
+  secondCheck: {
+    prompt: 'Why apply quotas per tenant in a shared chatbot platform?',
+    options: ['To prevent one tenant from consuming disproportionate shared capacity', 'To make conversation history public', 'To guarantee every answer is correct', 'To remove authentication'],
+    correctIndex: 0,
+    explanation: 'Tenant-aware limits help protect fairness and platform reliability.',
+  },
+  hint: { summary: 'Keep isolation end to end', content: 'Check tenant identity at configuration, retrieval, conversation storage, and tool boundaries—not only at login.' },
+  extraBlock: {
+    type: 'mock_interview',
+    id: 'ch11l01-mock',
+    title: 'Five-minute design practice',
+    prompt: 'Design a multi-tenant chatbot platform. Clarify requirements, sketch the request flow, and identify one deep-dive risk.',
+    timerMinutes: 5,
+    hints: [
+      { revealAfterSeconds: 90, content: 'Ask how tenants, end users, connected data, and conversation retention should work.' },
+      { revealAfterSeconds: 180, content: 'Consider tenant-scoped retrieval and history, streaming, quotas, and behavior during model outages.' },
+    ],
+    modelAnswer: 'Clarify tenant setup, user roles, data sources, latency, traffic, and retention. Route authenticated requests through a conversation service that scopes history and retrieval by tenant, then calls a model endpoint and streams the response. Add per-tenant quotas, bounded context, timeouts, safe fallbacks, and traces. Evaluate answer quality, isolation, latency, and availability.',
+    rubric: [
+      { criterion: 'Requirements', description: 'Clarifies users, tenant boundaries, data, and success criteria.', weight: 25 },
+      { criterion: 'Architecture', description: 'Explains request flow, state, retrieval or tools, and streaming.', weight: 25 },
+      { criterion: 'Reliability', description: 'Covers quotas, timeouts, fallbacks, and observability.', weight: 25 },
+      { criterion: 'Trade-offs', description: 'States assumptions and balances quality, latency, cost, and privacy.', weight: 25 },
+    ],
+  },
+  review: [
+    { prompt: 'What is a key multi-tenant requirement?', options: ['Keep data and authorization scoped to the correct tenant', 'Share all conversation history', 'Use one global access rule for every customer', 'Skip identity checks after login'], correctIndex: 0, explanation: 'Tenant isolation must apply across stored and retrieved data.' },
+    { prompt: 'What should a design do with long conversation history?', options: ['Define retention and a strategy for selecting or summarizing context', 'Send the full history without limits forever', 'Delete authorization metadata', 'Ignore context-window constraints'], correctIndex: 0, explanation: 'History grows and needs product, privacy, and context management decisions.' },
+    { prompt: 'Why stream a generated response?', options: ['It can improve perceived responsiveness while generation continues', 'It guarantees correctness', 'It removes model latency', 'It prevents all partial failures'], correctIndex: 0, explanation: 'Streaming can show progress earlier but still needs clear handling of interrupted output.' },
+    { prompt: 'What should a mock interview answer make explicit?', options: ['Assumptions, component choices, trade-offs, and failure handling', 'Only a list of vendor names', 'A precise capacity number without inputs', 'A single model choice with no rationale'], correctIndex: 0, explanation: 'Interviewers need to see reasoning and how the design meets requirements.' },
+  ],
+})
