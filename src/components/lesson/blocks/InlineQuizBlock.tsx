@@ -58,12 +58,7 @@ export function InlineQuizBlock({ block, lessonId: _lessonId, onAnswer }: Props)
                 color: 'var(--text)', transition: 'border-color 0.15s, background-color 0.15s',
                 display: 'flex', alignItems: 'center', gap: '0.5rem',
               }}>
-                <span style={{
-                  width: '16px', height: '16px', borderRadius: '50%',
-                  border: `2px solid ${isSelected || (submitted && isCorrectOpt) ? 'var(--blue)' : 'var(--border)'}`,
-                  background: isSelected ? 'var(--blue)' : 'transparent',
-                  flexShrink: 0, display: 'inline-block',
-                }} />
+                <span aria-hidden="true" className="wb-answer-mark">{submitted && isCorrectOpt ? '✓' : null}</span>
                 {opt}
               </button>
             )

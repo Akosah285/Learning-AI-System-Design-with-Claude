@@ -11,6 +11,11 @@
   --wb-accent-soft: #202b3b;
   --wb-button: #b7d3fa;
   --wb-button-text: #152539;
+  --wb-glass-fill: rgb(25 33 44 / 82%);
+  --wb-glass-rim: rgb(175 207 245 / 25%);
+  --wb-glass-glint: rgb(204 226 255 / 10%);
+  --wb-ink-wash: rgb(80 139 190 / 17%);
+  --wb-glass-shadow: rgb(0 6 16 / 20%);
   --wb-mono: 'Cascadia Code', Consolas, monospace;
   color-scheme: dark;
   min-height: 100vh;
@@ -31,10 +36,19 @@
   --wb-accent-soft: #e7eef8;
   --wb-button: #255a99;
   --wb-button-text: #ffffff;
+  --wb-glass-fill: rgb(248 251 255 / 86%);
+  --wb-glass-rim: rgb(79 111 149 / 33%);
+  --wb-glass-glint: rgb(255 255 255 / 90%);
+  --wb-ink-wash: rgb(83 142 201 / 18%);
+  --wb-glass-shadow: rgb(35 65 96 / 9%);
   color-scheme: light;
 }
 
-.workbook-app { min-height: 100vh; font-size: 14px; line-height: 1.5; }
+.workbook-app {
+  min-height: 100vh; font-size: 14px; line-height: 1.5;
+  background: radial-gradient(ellipse 52rem 30rem at 90% 5rem, var(--wb-ink-wash), transparent) no-repeat,
+    var(--wb-bg);
+}
 .workbook-app button,
 .workbook-app a { -webkit-tap-highlight-color: transparent; }
 .workbook-app button { font: inherit; color: inherit; cursor: pointer; }
@@ -109,7 +123,11 @@
 .wb-course-map { padding-left: 32px; border-left: 1px solid var(--wb-line); }
 .wb-map-label { color: var(--wb-secondary); font-size: 12px; }
 .wb-map-label span { display: block; margin-top: 4px; font: 11px var(--wb-mono); color: var(--wb-muted); }
-.wb-map-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 20px; }
+.wb-map-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 20px; padding: 8px;
+  background-image: radial-gradient(circle, var(--wb-glass-rim) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
 .wb-map-grid button { aspect-ratio: 1; min-height: 28px; border-radius: 4px; border: 1px solid var(--wb-line); background: var(--wb-bg); font: 11px var(--wb-mono); color: var(--wb-muted); display: flex; align-items: center; justify-content: center; }
 .wb-map-grid button:hover { background: var(--wb-raised); color: var(--wb-text); }
 .wb-map-grid button.is-current { color: var(--wb-accent); border-color: var(--wb-accent); background: var(--wb-accent-soft); }
@@ -231,6 +249,53 @@
 .estimation-result { flex-wrap: wrap; gap: 8px 16px; }
 .wb-canvas-scroll { max-width: 100%; overflow-x: auto; margin: 16px 0; border-radius: 12px; }
 .wb-canvas-scroll > .arch-canvas { min-width: 640px; }
+
+/* Keep the underlying surfaces opaque unless the browser can render the glass. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+    .wb-topbar, .wb-next, .wb-completion, .wb-dialog {
+      background: linear-gradient(125deg, var(--wb-glass-glint), transparent 40%), var(--wb-glass-fill);
+      border-color: var(--wb-glass-rim);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px var(--wb-glass-glint), 0 8px 28px -16px var(--wb-glass-shadow);
+    }
+  }
+}
+
+.wb-answer-mark {
+  display: inline-grid; place-items: center; flex-shrink: 0;
+  width: 16px; height: 16px; border: 2px solid var(--wb-muted); border-radius: 50%;
+  font: bold 10px/1 var(--wb-mono);
+}
+[aria-pressed="true"] > .wb-answer-mark { border-color: currentColor; }
+.wb-answer-mark:empty::after {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; opacity: 0;
+}
+[aria-pressed="true"] > .wb-answer-mark::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wb-expand-icon, .wb-hint summary > svg:last-child,
+  .wb-primary svg, .wb-chapter-content li > a svg {
+    transition: transform 160ms ease-out;
+  }
+  .wb-answer-mark::after { transform: scale(0.5); transition: transform 140ms ease-out, opacity 140ms ease-out; }
+  [aria-pressed="true"] > .wb-answer-mark::after { transform: scale(1); }
+  .workbook-app :is(.wb-primary, .wb-button, .wb-icon-button, .wb-map-grid button) {
+    transition-property: background-color, color, transform;
+  }
+  .workbook-app :is(.wb-primary, .wb-button, .wb-icon-button, .wb-map-grid button):active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .wb-primary:focus-visible svg, .wb-chapter-content li > a:focus-visible svg { transform: translateX(3px); }
+  @media (hover: hover) and (pointer: fine) {
+    .wb-primary:hover svg, .wb-chapter-content li > a:hover svg { transform: translateX(3px); }
+  }
+}
+@media (forced-colors: active) {
+  [aria-pressed="true"] > .wb-answer-mark::after { background: ButtonText; forced-color-adjust: none; }
+}
 
 @media (min-width: 1600px) {
   .wb-main { padding-left: 64px; padding-right: 64px; }

@@ -12,6 +12,24 @@ import { lesson as ch03l03 } from '../src/data/lessons/ch03/lesson3'
 const chapter2Lessons = [ch02l01, ch02l02, ch02l03]
 const chapter3Lessons = [ch03l01, ch03l02, ch03l03]
 
+test('workbook glass and control feedback respect display preferences', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#/')
+  const bar = page.getByRole('banner')
+  const start = page.getByRole('link', { name: 'Start learning', exact: true })
+  const arrow = start.locator('svg')
+  await expect(bar).not.toHaveCSS('backdrop-filter', 'none')
+  await start.focus()
+  await expect(arrow).not.toHaveCSS('transform', 'none')
+
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' })
+  await expect(bar).toHaveCSS('backdrop-filter', 'none')
+  await expect(arrow).toHaveCSS('transform', 'none')
+  await expect(start).toBeFocused()
+  await start.press('Enter')
+  await expect(page.getByRole('heading', { name: lesson.meta.title, level: 1 })).toBeVisible()
+})
+
 test('promotes the workbook and keeps theme preferences across routes and reloads', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
