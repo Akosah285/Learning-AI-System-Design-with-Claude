@@ -4,6 +4,7 @@ import type { EstimationCalcBlock as EstCalcType } from '../../../types/lesson'
 import { computeFormulas } from '../../../utils/estimationEngine'
 import { formatNumber } from '../../../utils/formatters'
 import { Button } from '../../ui/Button'
+import { Icon } from '../../ui/Icon'
 
 interface Props { block: EstCalcType }
 
@@ -38,7 +39,7 @@ export function EstimationCalcBlock({ block }: Props) {
         borderBottom: '1px solid var(--border)',
         display: 'flex', alignItems: 'center', gap: '0.75rem',
       }}>
-        <span style={{ fontSize: '0.85rem' }}>{'\uD83E\uDDEE'}</span>
+        <Icon name="calculator" />
         <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text)', flex: 1 }}>{block.title}</span>
       </div>
 
@@ -51,13 +52,14 @@ export function EstimationCalcBlock({ block }: Props) {
 
         {/* Input fields */}
         <div style={{ marginBottom: '1rem' }}>
-          <p style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--muted)', marginBottom: '0.5rem' }}>Input Parameters</p>
+          <p style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--muted)', marginBottom: '0.5rem' }}>Input parameters</p>
           {block.fields.map(field => (
             <div key={field.id} className="estimation-field">
-              <label style={{ fontSize: '0.82rem', color: 'var(--text)', minWidth: '140px' }}>
+              <label htmlFor={`${block.id}-${field.id}`} style={{ fontSize: '0.82rem', color: 'var(--text)', minWidth: '140px' }}>
                 {field.label}
               </label>
               <input
+                id={`${block.id}-${field.id}`}
                 type="number"
                 value={values[field.id] ?? ''}
                 onChange={e => handleChange(field.id, e.target.value)}
@@ -65,7 +67,7 @@ export function EstimationCalcBlock({ block }: Props) {
               />
               <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{field.unit}</span>
               {field.hint && (
-                <span style={{ fontSize: '0.7rem', color: 'var(--amber)' }} title={field.hint}>{'\uD83D\uDCA1'}</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--muted)' }} title={field.hint}><Icon name="hint" /></span>
               )}
             </div>
           ))}
@@ -73,7 +75,7 @@ export function EstimationCalcBlock({ block }: Props) {
 
         {/* Computed results */}
         <div style={{ marginBottom: '1rem' }}>
-          <p style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--muted)', marginBottom: '0.5rem' }}>Computed Results</p>
+          <p style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--muted)', marginBottom: '0.5rem' }}>Computed results</p>
           {block.formulas.map(formula => (
             <div key={formula.id}
               className={`estimation-result ${validated ? (withinRange[formula.id] ? 'in-range' : 'out-of-range') : ''}`}
@@ -95,7 +97,7 @@ export function EstimationCalcBlock({ block }: Props) {
           <Button size="sm" onClick={() => setValidated(true)}>Validate</Button>
           {validated && (
             <span style={{ fontSize: '0.82rem', fontWeight: 600, color: allInRange ? 'var(--green)' : 'var(--amber)' }}>
-              {allInRange ? '\u2713 All estimates within expected range!' : 'Some estimates are outside expected range. Adjust your inputs.'}
+              {allInRange ? 'All estimates are within the expected range' : 'Some estimates are outside the expected range. Adjust your inputs.'}
             </span>
           )}
         </div>

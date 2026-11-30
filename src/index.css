@@ -1,38 +1,34 @@
 @import "tailwindcss";
+@import "./workbook.css";
 
 :root {
-  --bg: #0d1117;
-  --surface: #161b22;
-  --surface-2: #21262d;
-  --surface-3: #30363d;
-  --text: #e6edf3;
-  --muted: #8b949e;
-  --border: #30363d;
-  --blue: #58a6ff;
-  --blue-dim: #1f6feb;
-  --blue-glow: rgba(88,166,255,0.12);
-  --green: #3fb950;
-  --green-dim: #238636;
-  --amber: #d29922;
-  --amber-dim: #9e6a03;
-  --red: #f85149;
-  --red-dim: #da3633;
-  --purple: #bc8cff;
-  --cyan: #39d2c0;
-  --teal: #2dd4bf;
-  --rose: #f472b6;
-  --gold: #fbbf24;
+  --bg: var(--wb-bg);
+  --surface: var(--wb-card);
+  --surface-2: var(--wb-raised);
+  --surface-3: var(--wb-line);
+  --text: var(--wb-text);
+  --muted: var(--wb-secondary);
+  --border: var(--wb-line);
+  --blue: var(--wb-accent);
+  --blue-dim: var(--wb-accent);
+  --blue-glow: var(--wb-accent-soft);
+  --green: #73cba3;
+  --green-dim: #276343;
+  --amber: #e7b86c;
+  --amber-dim: #8b560a;
+  --red: #f29a9a;
+  --red-dim: #a92f38;
+  --purple: var(--wb-accent);
+  --cyan: var(--wb-accent);
+  --teal: var(--wb-accent);
+  --rose: var(--wb-accent);
+  --gold: var(--amber);
 }
 
 [data-theme="light"] {
-  --bg: #f6f8fa;
-  --surface: #ffffff;
-  --surface-2: #f0f2f5;
-  --surface-3: #e1e4e8;
-  --text: #1f2328;
-  --muted: #656d76;
-  --border: #d0d7de;
-  --blue-glow: rgba(88,166,255,0.08);
+  --green: #236942;
+  --amber: #8b560a;
+  --red: #ad3434;
 }
 
 * {
@@ -44,7 +40,7 @@
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: Verdana, Geneva, system-ui, sans-serif;
+  font-family: 'Segoe UI', system-ui, sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -58,7 +54,7 @@ body {
 /* Lesson prose styles */
 .prose h2 {
   font-size: 1.4rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text);
   margin: 2rem 0 0.75rem;
   padding-bottom: 0.4rem;
@@ -71,7 +67,7 @@ body {
   margin: 1.5rem 0 0.5rem;
 }
 .prose p { margin-bottom: 1rem; color: var(--text); }
-.prose strong { color: var(--blue); font-weight: 600; }
+.prose strong { color: var(--text); font-weight: 600; }
 .prose code {
   font-family: 'Roboto Mono', monospace;
   background: var(--surface-2);
@@ -128,7 +124,6 @@ body {
 }
 .arch-node:hover, .arch-node.selected {
   border-color: var(--blue);
-  box-shadow: 0 0 12px var(--blue-glow);
 }
 
 /* Drag-drop architect */
@@ -142,6 +137,9 @@ body {
   margin-bottom: 1rem;
 }
 .dda-component {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 0.4rem 0.8rem;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -163,7 +161,7 @@ body {
   justify-content: center;
   font-size: 0.72rem;
   color: var(--muted);
-  transition: all 0.2s;
+  transition: border-color 0.15s, background-color 0.15s;
 }
 .dda-dropzone.drag-over {
   border-color: var(--blue);

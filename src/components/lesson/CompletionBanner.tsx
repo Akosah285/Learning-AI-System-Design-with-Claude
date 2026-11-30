@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion'
 import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
 
 interface Props {
   lessonCompleted: boolean
@@ -13,29 +13,19 @@ export function CompletionBanner({ lessonCompleted, quizPassed, onTakeQuiz, onNe
   if (!lessonCompleted) return null
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-      style={{
-        margin: '2rem 0',
-        background: quizPassed ? 'rgba(34,197,94,0.08)' : 'var(--blue-glow)',
-        border: `1px solid ${quizPassed ? 'rgba(34,197,94,0.3)' : 'rgba(59,130,246,0.3)'}`,
-        borderRadius: '14px', padding: '1.5rem 2rem', textAlign: 'center',
-      }}
-    >
-      <p style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{quizPassed ? '🎉' : '📝'}</p>
-      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>
-        {quizPassed ? 'Lesson Complete!' : 'Ready for the quiz?'}
-      </h3>
-      <p style={{ fontSize: '0.875rem', color: 'var(--muted)', marginBottom: '1.25rem', maxWidth: '400px', margin: '0 auto 1.25rem' }}>
-        {quizPassed
-          ? 'Great work! You passed the quiz. Move on to the next lesson when ready.'
-          : 'You\'ve finished reading. Take the end-of-lesson quiz to test your understanding and unlock the next lesson.'}
-      </p>
-      <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
-        {!quizPassed && <Button onClick={onTakeQuiz}>Take Quiz</Button>}
-        {quizPassed && hasNextLesson && <Button onClick={onNextLesson}>Next Lesson →</Button>}
-        {quizPassed && !hasNextLesson && <Button variant="secondary" disabled>Course Complete!</Button>}
+    <section className="wb-completion" aria-labelledby="completion-title">
+      <span className="wb-completion-icon"><Icon name={quizPassed ? 'check' : 'book'} /></span>
+      <div>
+        <h2 id="completion-title" tabIndex={-1}>{quizPassed ? 'Lesson complete' : 'Test your understanding'}</h2>
+        <p>{quizPassed
+          ? 'You passed the quiz. Review the lesson or continue when you are ready.'
+          : 'Take the lesson quiz to check what you learned and record your progress.'}</p>
+        <div className="wb-completion-actions">
+          {!quizPassed && <Button onClick={onTakeQuiz}>Take quiz <Icon name="arrow" /></Button>}
+          {quizPassed && hasNextLesson && <Button id="next-lesson-action" onClick={onNextLesson}>Next lesson <Icon name="arrow" /></Button>}
+          {quizPassed && !hasNextLesson && <span className="wb-course-finished">All lessons complete</span>}
+        </div>
       </div>
-    </motion.div>
+    </section>
   )
 }

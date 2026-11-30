@@ -1,4 +1,5 @@
-import { HashRouter, Routes, Route } from 'react-router-dom'
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import { useEffect, Component, type ReactNode } from 'react'
 import { Navbar } from './components/layout/Navbar'
 import { Sidebar } from './components/layout/Sidebar'
@@ -50,19 +51,30 @@ export default function App() {
   return (
     <HashRouter>
       <ErrorBoundary>
-        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-          <Navbar />
-          <div style={{ display: 'flex', flex: 1 }}>
-            <Sidebar />
-            <main style={{ flex: 1, minWidth: 0 }}>
-              <Routes>
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/lesson/:lessonId" element={<LessonView />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </main>
-          </div>
-        </div>
+        <MotionConfig reducedMotion="user">
+          <Routes>
+            <Route path="/preview" element={<Navigate to="/" replace />} />
+            <Route path="*" element={
+              <div className="workbook-app">
+                <a className="wb-skip" href="#workbook-content" onClick={event => {
+                  event.preventDefault()
+                  document.getElementById('workbook-content')?.focus()
+                }}>Skip to content</a>
+                <Navbar />
+                <div className="wb-shell">
+                  <Sidebar />
+                  <main className="wb-main" id="workbook-content" tabIndex={-1}>
+                    <Routes>
+                      <Route path="/" element={<Dashboard />} />
+                      <Route path="/lesson/:lessonId" element={<LessonView />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </main>
+                </div>
+              </div>
+            } />
+          </Routes>
+        </MotionConfig>
       </ErrorBoundary>
     </HashRouter>
   )

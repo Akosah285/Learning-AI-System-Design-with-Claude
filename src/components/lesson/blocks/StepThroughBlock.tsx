@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { StepThroughBlock as StepThroughBlockType } from '../../../types/lesson'
 import { Button } from '../../ui/Button'
+import { Icon } from '../../ui/Icon'
 
 interface Props { block: StepThroughBlockType }
 
@@ -11,7 +12,7 @@ export function StepThroughBlock({ block }: Props) {
   const current = block.steps[step]
 
   return (
-    <div style={{
+    <section aria-label={block.title} style={{
       margin: '1.5rem 0', border: '1px solid var(--border)',
       borderRadius: '12px', overflow: 'hidden', background: 'var(--surface)',
     }}>
@@ -26,11 +27,13 @@ export function StepThroughBlock({ block }: Props) {
 
       <div style={{ display: 'flex', gap: '0.4rem', padding: '0.75rem 1.25rem 0', alignItems: 'center' }}>
         {block.steps.map((_, i) => (
-          <button key={i} onClick={() => setStep(i)} title={block.steps[i].label} style={{
-            width: i === step ? '24px' : '8px', height: '8px', borderRadius: '4px',
-            background: i <= step ? 'var(--blue)' : 'var(--border)',
-            border: 'none', cursor: 'pointer', transition: 'all 0.2s', padding: 0,
-          }} />
+          <button key={i} onClick={() => setStep(i)} aria-label={`Step ${i + 1}: ${block.steps[i].label}`}
+            aria-pressed={i === step} style={{
+              width: '28px', height: '28px', borderRadius: '4px',
+              background: i === step ? 'var(--blue-glow)' : 'var(--surface-2)',
+              color: i === step ? 'var(--blue)' : 'var(--muted)',
+              border: '1px solid var(--border)', cursor: 'pointer', padding: 0, fontSize: '0.7rem',
+            }}>{i + 1}</button>
         ))}
       </div>
 
@@ -40,7 +43,7 @@ export function StepThroughBlock({ block }: Props) {
             exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.15 }}>
             <div style={{
               fontSize: '0.8rem', fontWeight: 600, color: 'var(--blue)',
-              textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem',
+              marginBottom: '0.5rem',
             }}>{current.label}</div>
             <div style={{ fontSize: '0.9rem', color: 'var(--text)', lineHeight: 1.7 }}>{current.description}</div>
             {current.diagram && (
@@ -54,10 +57,10 @@ export function StepThroughBlock({ block }: Props) {
         </AnimatePresence>
 
         <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.25rem' }}>
-          <Button variant="secondary" size="sm" onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}>{'\u2190'} Prev</Button>
-          <Button size="sm" onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}>Next {'\u2192'}</Button>
+          <Button variant="secondary" size="sm" onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}><Icon name="back" /> Previous</Button>
+          <Button size="sm" onClick={() => setStep(s => Math.min(total - 1, s + 1))} disabled={step === total - 1}>Next <Icon name="arrow" /></Button>
         </div>
       </div>
-    </div>
+    </section>
   )
 }

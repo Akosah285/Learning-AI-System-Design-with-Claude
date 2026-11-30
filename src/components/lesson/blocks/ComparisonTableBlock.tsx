@@ -26,8 +26,6 @@ export function ComparisonTableBlock({ block }: Props) {
     ? ranking.every((name, i) => name === block.correctRanking![i])
     : false
 
-  const cols = block.options.length <= 2 ? block.options.length : block.options.length <= 4 ? 2 : 3
-
   return (
     <div style={{ margin: '1.5rem 0' }}>
       <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.3rem' }}>{block.title}</h3>
@@ -37,7 +35,7 @@ export function ComparisonTableBlock({ block }: Props) {
       </p>
 
       {/* Cards grid */}
-      <div className="comparison-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+      <div className="comparison-grid">
         {block.options.map((opt, i) => (
           <motion.div key={opt.name} className="comparison-card"
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
@@ -46,7 +44,7 @@ export function ComparisonTableBlock({ block }: Props) {
 
             {/* Pros */}
             <div style={{ marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--green)' }}>PROS</span>
+              <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--green)' }}>Strengths</span>
               {opt.pros.map((p, j) => (
                 <div key={j} style={{ fontSize: '0.78rem', color: 'var(--text)', display: 'flex', gap: '0.3rem', marginTop: '0.2rem' }}>
                   <span style={{ color: 'var(--green)' }}>+</span> {p}
@@ -56,7 +54,7 @@ export function ComparisonTableBlock({ block }: Props) {
 
             {/* Cons */}
             <div style={{ marginBottom: '0.5rem' }}>
-              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--red)' }}>CONS</span>
+              <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--red)' }}>Limitations</span>
               {opt.cons.map((c, j) => (
                 <div key={j} style={{ fontSize: '0.78rem', color: 'var(--text)', display: 'flex', gap: '0.3rem', marginTop: '0.2rem' }}>
                   <span style={{ color: 'var(--red)' }}>{'\u2212'}</span> {c}
@@ -66,8 +64,8 @@ export function ComparisonTableBlock({ block }: Props) {
 
             {/* Best for */}
             <div style={{
-              fontSize: '0.75rem', color: 'var(--cyan)', fontWeight: 600,
-              padding: '0.3rem 0.5rem', background: 'rgba(57,210,192,0.1)',
+              fontSize: '0.75rem', color: 'var(--muted)', fontWeight: 400,
+              padding: '0.3rem 0.5rem', background: 'var(--surface-2)',
               borderRadius: '4px', display: 'inline-block', marginTop: '0.25rem',
             }}>Best for: {opt.bestFor}</div>
 
@@ -115,10 +113,10 @@ export function ComparisonTableBlock({ block }: Props) {
             })}
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', alignItems: 'center' }}>
-            <Button size="sm" onClick={() => setValidated(true)}>Check Ranking</Button>
+            <Button size="sm" onClick={() => setValidated(true)}>Check ranking</Button>
             {validated && (
               <span style={{ fontSize: '0.82rem', fontWeight: 600, color: isCorrectRanking ? 'var(--green)' : 'var(--red)' }}>
-                {isCorrectRanking ? '\u2713 Correct ranking!' : '\u2717 Not quite \u2014 try again.'}
+                {isCorrectRanking ? 'Correct ranking' : 'Incorrect ranking. Try again.'}
               </span>
             )}
           </div>

@@ -4,14 +4,9 @@ import type { DragDropArchitectBlock as DDAType } from '../../../types/lesson'
 import type { CanvasPlacement } from '../../../types/architect'
 import { validatePlacements } from '../../../utils/architectValidator'
 import { Button } from '../../ui/Button'
+import { SystemIcon } from '../../ui/SystemIcon'
 
 interface Props { block: DDAType }
-
-const COMP_ICONS: Record<string, string> = {
-  load_balancer: '\u2696\uFE0F', api_gateway: '\uD83D\uDEAA', model_server: '\uD83E\uDD16', cache: '\u26A1',
-  database: '\uD83D\uDDC4\uFE0F', queue: '\uD83D\uDCE8', storage: '\uD83D\uDCBE', cdn: '\uD83C\uDF10',
-  client: '\uD83D\uDC64', worker: '\uD83D\uDC77', custom: '\uD83D\uDCE6',
-}
 
 export function DragDropArchitectBlock({ block }: Props) {
   const [placements, setPlacements] = useState<CanvasPlacement[]>([])
@@ -77,16 +72,17 @@ export function DragDropArchitectBlock({ block }: Props) {
         {availableComponents.map(comp => (
           <div key={comp.id} className="dda-component"
             draggable onDragStart={e => handleDragStart(e, comp.id)}>
-            <span style={{ marginRight: '0.3rem' }}>{comp.icon ?? COMP_ICONS[comp.type] ?? '\uD83D\uDCE6'}</span>
+            <SystemIcon type={comp.type} />
             {comp.label}
           </div>
         ))}
         {availableComponents.length === 0 && !validated && (
-          <span style={{ fontSize: '0.78rem', color: 'var(--muted)', padding: '0.3rem' }}>All components placed!</span>
+          <span style={{ fontSize: '0.78rem', color: 'var(--muted)', padding: '0.3rem' }}>All components placed</span>
         )}
       </div>
 
       {/* Canvas */}
+      <div className="wb-canvas-scroll" tabIndex={0} role="region" aria-label={`${block.title} canvas`}>
       <div className="arch-canvas" style={{ minHeight: '350px', position: 'relative' }}>
         {/* Draw connections for correct placements */}
         {validated && result && (
@@ -129,7 +125,7 @@ export function DragDropArchitectBlock({ block }: Props) {
             >
               {placed ? (
                 <div style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: '1rem' }}>{placed.icon ?? COMP_ICONS[placed.type] ?? '\uD83D\uDCE6'}</div>
+                  <SystemIcon type={placed.type} />
                   <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text)' }}>{placed.label}</div>
                 </div>
               ) : (
@@ -138,6 +134,7 @@ export function DragDropArchitectBlock({ block }: Props) {
             </div>
           )
         })}
+      </div>
       </div>
 
       {/* Actions */}
@@ -148,12 +145,12 @@ export function DragDropArchitectBlock({ block }: Props) {
           <button onClick={() => setShowHint(!showHint)} style={{
             background: 'none', border: 'none', cursor: 'pointer',
             fontSize: '0.78rem', color: 'var(--amber)', marginLeft: 'auto',
-          }}>{showHint ? 'Hide hint' : '\uD83D\uDCA1 Hint'}</button>
+          }} aria-expanded={showHint}>{showHint ? 'Hide hint' : 'Show hint'}</button>
         )}
       </div>
 
       {showHint && block.hintText && (
-        <p style={{ fontSize: '0.82rem', color: 'var(--amber)', marginTop: '0.5rem', fontStyle: 'italic' }}>{block.hintText}</p>
+        <p style={{ fontSize: '0.82rem', color: 'var(--muted)', marginTop: '0.5rem' }}>{block.hintText}</p>
       )}
 
       {/* Result */}
@@ -164,7 +161,7 @@ export function DragDropArchitectBlock({ block }: Props) {
           border: `1px solid ${result.score === 100 ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`,
         }}>
           <p style={{ fontSize: '0.85rem', fontWeight: 600, color: result.score === 100 ? 'var(--green)' : 'var(--red)' }}>
-            {result.score === 100 ? block.successMessage : `${result.score}% correct \u2014 ${result.incorrectZones.length} placement(s) need adjustment.`}
+            {result.score === 100 ? block.successMessage : `${result.score}% correct. Adjust ${result.incorrectZones.length} placement(s).`}
           </p>
         </motion.div>
       )}

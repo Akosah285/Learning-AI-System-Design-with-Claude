@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { DecisionTreeBlock as DecisionTreeType } from '../../../types/lesson'
 import { Button } from '../../ui/Button'
+import { Icon } from '../../ui/Icon'
 
 interface Props { block: DecisionTreeType }
 
@@ -54,7 +55,7 @@ export function DecisionTreeBlock({ block }: Props) {
         borderBottom: '1px solid var(--border)',
         display: 'flex', alignItems: 'center', gap: '0.75rem',
       }}>
-        <span style={{ fontSize: '0.85rem' }}>{'\uD83D\uDD00'}</span>
+        <Icon name="branch" />
         <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text)', flex: 1 }}>{block.title}</span>
         {path.length > 0 && (
           <button onClick={handleReset} style={{
@@ -90,11 +91,11 @@ export function DecisionTreeBlock({ block }: Props) {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1rem' }}>
               {currentNode.options.map((opt, i) => (
-                <button key={i} onClick={() => handleChoice(i)} style={{
+                <button key={i} onClick={() => handleChoice(i)} aria-pressed={selectedChoice === i} style={{
                   background: selectedChoice === i ? 'var(--blue-glow)' : 'var(--surface-2)',
                   border: `1px solid ${selectedChoice === i ? 'var(--blue)' : 'var(--border)'}`,
                   borderRadius: '8px', padding: '0.65rem 0.9rem', textAlign: 'left',
-                  cursor: 'pointer', transition: 'all 0.15s',
+                  cursor: 'pointer', transition: 'border-color 0.15s, background-color 0.15s',
                 }}>
                   <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text)', marginBottom: '0.2rem' }}>{opt.label}</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>{opt.description}</div>
@@ -144,7 +145,7 @@ export function DecisionTreeBlock({ block }: Props) {
             {isEnd && block.summary && (
               <div style={{
                 padding: '0.75rem', borderRadius: '8px',
-                background: 'rgba(57,210,192,0.1)', border: '1px solid rgba(57,210,192,0.3)',
+                background: 'var(--surface-2)', border: '1px solid var(--border)',
                 marginBottom: '1rem',
               }}>
                 <p style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--cyan)', marginBottom: '0.3rem' }}>Summary</p>

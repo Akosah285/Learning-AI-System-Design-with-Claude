@@ -5,6 +5,7 @@ import { useInterviewStore } from '../../../store/interviewStore'
 import { useTimer } from '../../../hooks/useTimer'
 import { Timer } from '../../ui/Timer'
 import { Button } from '../../ui/Button'
+import { Icon } from '../../ui/Icon'
 
 interface Props { block: MockInterviewType }
 
@@ -44,7 +45,7 @@ export function MockInterviewBlock({ block }: Props) {
         borderBottom: '1px solid var(--border)',
         display: 'flex', alignItems: 'center', gap: '0.75rem',
       }}>
-        <span style={{ fontSize: '0.85rem' }}>{'\uD83C\uDF99\uFE0F'}</span>
+        <Icon name="microphone" />
         <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text)', flex: 1 }}>{block.title}</span>
         <span style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>{block.timerMinutes} min</span>
       </div>
@@ -63,7 +64,7 @@ export function MockInterviewBlock({ block }: Props) {
             <p style={{ fontSize: '0.85rem', color: 'var(--muted)', marginBottom: '1rem' }}>
               You have {block.timerMinutes} minutes. Hints will appear as time progresses.
             </p>
-            <Button onClick={handleStart}>Start Interview</Button>
+            <Button onClick={handleStart}>Start interview</Button>
           </div>
         ) : (
           <>
@@ -72,14 +73,15 @@ export function MockInterviewBlock({ block }: Props) {
 
             {/* Scratchpad */}
             <div style={{ marginTop: '1rem' }}>
-              <label style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--muted)', display: 'block', marginBottom: '0.4rem' }}>
-                Your Notes / Solution
+              <label htmlFor={`${block.id}-notes`} style={{ fontSize: '0.78rem', fontWeight: 500, color: 'var(--muted)', display: 'block', marginBottom: '0.4rem' }}>
+                Your notes and solution
               </label>
               <textarea
+                id={`${block.id}-notes`}
                 value={session?.notesText ?? ''}
                 onChange={e => store.updateNotes(block.id, e.target.value)}
                 disabled={isFinished}
-                placeholder="Write your system design approach here..."
+                placeholder="Describe your system design"
                 style={{
                   width: '100%', minHeight: '180px', padding: '0.75rem',
                   background: 'var(--surface-2)', border: '1px solid var(--border)',
@@ -93,7 +95,7 @@ export function MockInterviewBlock({ block }: Props) {
             {availableHints.length > 0 && (
               <div style={{ marginTop: '1rem' }}>
                 <p style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--amber)', marginBottom: '0.5rem' }}>
-                  {'\uD83D\uDCA1'} Hints ({availableHints.length} available)
+                  Hints ({availableHints.length} available)
                 </p>
                 {availableHints.map((hint, i) => {
                   const key = String(i)
@@ -111,7 +113,7 @@ export function MockInterviewBlock({ block }: Props) {
                           background: 'none', border: '1px dashed rgba(245,158,11,0.4)',
                           borderRadius: '6px', padding: '0.4rem 0.75rem', cursor: 'pointer',
                           fontSize: '0.78rem', color: 'var(--amber)',
-                        }}>Reveal Hint {i + 1}</button>
+                        }}>Reveal hint {i + 1}</button>
                       )}
                     </div>
                   )
@@ -121,11 +123,11 @@ export function MockInterviewBlock({ block }: Props) {
 
             {/* Controls */}
             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
-              {isRunning && <Button variant="secondary" size="sm" onClick={handlePause}>{'\u23F8'} Pause</Button>}
-              {!isRunning && !isFinished && <Button size="sm" onClick={handleResume}>{'\u25B6'} Resume</Button>}
+              {isRunning && <Button variant="secondary" size="sm" onClick={handlePause}>Pause</Button>}
+              {!isRunning && !isFinished && <Button size="sm" onClick={handleResume}>Resume</Button>}
               {!isFinished && <Button variant="danger" size="sm" onClick={handleFinish}>Finish</Button>}
               {isFinished && !session?.showModelAnswer && (
-                <Button size="sm" onClick={() => store.showAnswer(block.id)}>Reveal Model Answer</Button>
+                <Button size="sm" onClick={() => store.showAnswer(block.id)}>Reveal model answer</Button>
               )}
             </div>
 
@@ -134,10 +136,10 @@ export function MockInterviewBlock({ block }: Props) {
               {session?.showModelAnswer && (
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ marginTop: '1rem' }}>
                   <div style={{
-                    padding: '1rem', background: 'rgba(57,210,192,0.08)',
-                    border: '1px solid rgba(57,210,192,0.3)', borderRadius: '10px',
+                    padding: '1rem', background: 'var(--surface-2)',
+                    border: '1px solid var(--border)', borderRadius: '10px',
                   }}>
-                    <p style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--cyan)', marginBottom: '0.5rem' }}>Model Answer</p>
+                    <p style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--text)', marginBottom: '0.5rem' }}>Model answer</p>
                     <p style={{ fontSize: '0.85rem', color: 'var(--text)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{block.modelAnswer}</p>
                   </div>
 
@@ -147,7 +149,7 @@ export function MockInterviewBlock({ block }: Props) {
                       <button onClick={() => setShowRubric(!showRubric)} style={{
                         background: 'none', border: 'none', cursor: 'pointer',
                         fontSize: '0.78rem', color: 'var(--muted)', fontWeight: 600,
-                      }}>{showRubric ? '\u25BC Hide Rubric' : '\u25B6 Show Rubric'}</button>
+                      }} aria-expanded={showRubric}>{showRubric ? 'Hide rubric' : 'Show rubric'}</button>
                       {showRubric && (
                         <div style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                           {block.rubric.map((r, i) => (

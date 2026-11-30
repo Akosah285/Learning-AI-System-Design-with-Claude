@@ -19,7 +19,7 @@ export const CURRICULUM: ChapterMeta[] = [
     title: 'Introduction to GenAI Systems',
     theme: 'blue',
     icon: '🧠',
-    description: 'The GenAI landscape — what it is, why it exploded, the forces driving it, and the risks you must understand.',
+    description: 'Generative AI models, the forces behind their adoption, and the risks to consider.',
     lessons: [
       { lessonId: 'ch01l01', lessonNum: 1, shortTitle: 'GenAI Overview' },
       { lessonId: 'ch01l02', lessonNum: 2, shortTitle: 'Why GenAI Is So Powerful' },
@@ -46,7 +46,7 @@ export const CURRICULUM: ChapterMeta[] = [
     title: 'RAG Systems',
     theme: 'cyan',
     icon: '📚',
-    description: 'Retrieval-Augmented Generation — grounding LLM outputs in real data.',
+    description: 'Retrieval-augmented generation and grounding LLM outputs in retrieved data.',
     lessons: [
       { lessonId: 'ch03l01', lessonNum: 1, shortTitle: 'RAG Architecture' },
       { lessonId: 'ch03l02', lessonNum: 2, shortTitle: 'Chunking & Indexing' },

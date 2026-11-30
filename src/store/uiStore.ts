@@ -12,15 +12,20 @@ interface UIStore {
   sidebarOpen: boolean
   theme: 'dark' | 'light'
   toggleSidebar: () => void
+  closeSidebar: () => void
   toggleTheme: () => void
 }
 
 export const useUIStore = create<UIStore>(set => ({
-  sidebarOpen: true,
+  sidebarOpen: false,
   theme: getInitialTheme(),
 
   toggleSidebar() {
     set(s => ({ sidebarOpen: !s.sidebarOpen }))
+  },
+
+  closeSidebar() {
+    set({ sidebarOpen: false })
   },
 
   toggleTheme() {

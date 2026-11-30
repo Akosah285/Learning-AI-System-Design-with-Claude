@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
+import { Icon } from '../ui/Icon'
 import { MultipleChoiceQ } from './MultipleChoiceQ'
 import { FillBlankQ } from './FillBlankQ'
 import { DragMatchQ } from './DragMatchQ'
@@ -13,6 +14,7 @@ interface Props {
   open: boolean
   onClose: () => void
   onComplete: (attempt: QuizAttempt) => void
+  completionFocusId: string
 }
 
 function scoreQuestion(q: QuizQuestion, answer: unknown): boolean {
@@ -34,7 +36,7 @@ function scoreQuestion(q: QuizQuestion, answer: unknown): boolean {
   }
 }
 
-export function QuizModal({ quiz, open, onClose, onComplete }: Props) {
+export function QuizModal({ quiz, open, onClose, onComplete, completionFocusId }: Props) {
   const [currentQ, setCurrentQ] = useState(0)
   const [answers, setAnswers] = useState<Record<number, unknown>>({})
   const [submitted, setSubmitted] = useState(false)
@@ -73,12 +75,12 @@ export function QuizModal({ quiz, open, onClose, onComplete }: Props) {
   }
 
   return (
-    <Modal open={open} onClose={!submitted ? onClose : undefined} maxWidth="600px">
-      <div style={{ padding: '1.5rem 2rem' }}>
+    <Modal open={open} label="Lesson quiz" fallbackFocusId={completionFocusId} onClose={!submitted ? onClose : undefined} maxWidth="600px">
+      <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700 }}>End-of-Lesson Quiz</h2>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 500 }}>Lesson quiz</h2>
           {!submitted && (
-            <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '1.1rem', color: 'var(--muted)' }}>{'\u2715'}</button>
+            <button onClick={onClose} className="wb-icon-button" aria-label="Close quiz"><Icon name="close" /></button>
           )}
         </div>
 
@@ -99,7 +101,7 @@ export function QuizModal({ quiz, open, onClose, onComplete }: Props) {
           <>
             <p style={{ fontSize: '0.75rem', color: 'var(--muted)', marginBottom: '1rem' }}>
               Question {currentQ + 1} of {total}
-              {q && <span style={{ marginLeft: '0.5rem', color: 'var(--amber)' }}>({q.points} pt{q.points > 1 ? 's' : ''})</span>}
+              {q && <span style={{ marginLeft: '0.5rem' }}>{q.points} point{q.points > 1 ? 's' : ''}</span>}
             </p>
 
             <AnimatePresence mode="wait">
@@ -132,21 +134,21 @@ export function QuizModal({ quiz, open, onClose, onComplete }: Props) {
             </AnimatePresence>
 
             <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.5rem', justifyContent: 'space-between' }}>
-              <Button variant="secondary" size="sm" onClick={() => setCurrentQ(c => c - 1)} disabled={currentQ === 0}>{'\u2190'} Previous</Button>
+              <Button variant="secondary" size="sm" onClick={() => setCurrentQ(c => c - 1)} disabled={currentQ === 0}><Icon name="back" /> Previous</Button>
               <div style={{ display: 'flex', gap: '0.5rem' }}>
-                {currentQ < total - 1 && <Button size="sm" onClick={() => setCurrentQ(c => c + 1)}>Next {'\u2192'}</Button>}
-                {currentQ === total - 1 && !submitted && <Button size="sm" onClick={handleSubmitAll}>Submit All</Button>}
-                {submitted && currentQ === total - 1 && <Button size="sm" onClick={() => setShowResults(true)}>See Results {'\u2192'}</Button>}
+                {currentQ < total - 1 && <Button size="sm" onClick={() => setCurrentQ(c => c + 1)}>Next <Icon name="arrow" /></Button>}
+                {currentQ === total - 1 && !submitted && <Button size="sm" onClick={handleSubmitAll}>Submit answers</Button>}
+                {submitted && currentQ === total - 1 && <Button size="sm" onClick={() => setShowResults(true)}>See results <Icon name="arrow" /></Button>}
               </div>
             </div>
           </>
         ) : (
           <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} style={{ textAlign: 'center', padding: '1rem 0' }}>
-            <p style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>{passed ? '\uD83C\uDF89' : '\uD83D\uDCDA'}</p>
-            <h3 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: '0.5rem' }}>{scorePercent}%</h3>
+            <div className="wb-result-icon"><Icon name={passed ? 'check' : 'book'} /></div>
+            <h3 style={{ fontSize: '2.5rem', fontWeight: 500, marginBottom: '0.5rem' }}>{scorePercent}%</h3>
             <p style={{ fontSize: '0.9rem', color: 'var(--muted)', marginBottom: '0.5rem' }}>{earnedPoints} / {totalPoints} points</p>
             <p style={{ fontSize: '0.9rem', fontWeight: 600, color: passed ? 'var(--green)' : 'var(--amber)', marginBottom: '1.5rem' }}>
-              {passed ? 'Passed! Lesson unlocked.' : `Need ${quiz.passingScore}% to pass. Review and try again!`}
+              {passed ? 'Quiz passed' : `You need ${quiz.passingScore}% to pass. Review the lesson and try again.`}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginBottom: '1.5rem', textAlign: 'left' }}>
@@ -166,7 +168,7 @@ export function QuizModal({ quiz, open, onClose, onComplete }: Props) {
             </div>
 
             <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-              {!passed && <Button variant="secondary" onClick={() => { setCurrentQ(0); setAnswers({}); setSubmitted(false); setShowResults(false) }}>Retry Quiz</Button>}
+              {!passed && <Button variant="secondary" onClick={() => { setCurrentQ(0); setAnswers({}); setSubmitted(false); setShowResults(false) }}>Retry quiz</Button>}
               <Button onClick={handleFinish}>{passed ? 'Continue' : 'Close'}</Button>
             </div>
           </motion.div>

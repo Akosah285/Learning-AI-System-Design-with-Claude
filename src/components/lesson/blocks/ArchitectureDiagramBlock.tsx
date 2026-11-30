@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { ArchitectureDiagramBlock as ArchDiagramType } from '../../../types/lesson'
-
-const NODE_ICONS: Record<string, string> = {
-  service: '\u2699\uFE0F', database: '\uD83D\uDDC4\uFE0F', cache: '\u26A1', queue: '\uD83D\uDCE8', gateway: '\uD83D\uDEAA',
-  load_balancer: '\u2696\uFE0F', model_server: '\uD83E\uDD16', storage: '\uD83D\uDCBE', client: '\uD83D\uDC64', cdn: '\uD83C\uDF10', custom: '\uD83D\uDCE6',
-}
+import { SystemIcon } from '../../ui/SystemIcon'
 
 interface Props { block: ArchDiagramType }
 
@@ -18,6 +14,7 @@ export function ArchitectureDiagramBlock({ block }: Props) {
       <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>{block.title}</h3>
       {block.caption && <p style={{ fontSize: '0.82rem', color: 'var(--muted)', marginBottom: '0.75rem' }}>{block.caption}</p>}
 
+      <div className="wb-canvas-scroll" tabIndex={0} role="region" aria-label={`${block.title} diagram`}>
       <div className="arch-canvas" style={{ minHeight: '400px', position: 'relative' }}>
         {/* SVG edges */}
         <svg style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
@@ -39,7 +36,6 @@ export function ArchitectureDiagramBlock({ block }: Props) {
                   strokeDasharray={edge.style === 'dashed' ? '6,4' : 'none'}
                   markerEnd={`url(#arrow-${block.id})`}
                   opacity={0.6}
-                  style={edge.animated ? { animation: 'dash 1.5s linear infinite' } : {}}
                 />
                 {edge.label && (
                   <text
@@ -54,21 +50,23 @@ export function ArchitectureDiagramBlock({ block }: Props) {
 
         {/* Nodes */}
         {block.nodes.map(node => (
-          <div
+          <button type="button"
             key={node.id}
             className={`arch-node ${selectedNode === node.id ? 'selected' : ''}`}
             onClick={() => setSelectedNode(selectedNode === node.id ? null : node.id)}
+            aria-pressed={selectedNode === node.id}
+            aria-label={node.label}
             style={{
               left: `${node.x}%`, top: `${node.y}%`,
               borderColor: node.highlight ? 'var(--cyan)' : undefined,
-              boxShadow: node.highlight ? '0 0 16px rgba(57,210,192,0.3)' : undefined,
             }}
           >
-            <div style={{ fontSize: '1.1rem', marginBottom: '0.15rem' }}>{node.icon ?? NODE_ICONS[node.type] ?? '\uD83D\uDCE6'}</div>
-            <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text)' }}>{node.label}</div>
-            <div style={{ fontSize: '0.6rem', color: 'var(--muted)' }}>{node.type}</div>
-          </div>
+            <SystemIcon type={node.type} />
+            <span style={{ display: 'block', fontSize: '12px', fontWeight: 500, color: 'var(--text)' }}>{node.label}</span>
+            <span style={{ display: 'block', fontSize: '11px', color: 'var(--muted)' }}>{node.type}</span>
+          </button>
         ))}
+      </div>
       </div>
 
       {/* Detail panel */}
@@ -84,7 +82,7 @@ export function ArchitectureDiagramBlock({ block }: Props) {
               border: '1px solid var(--border)', borderRadius: '10px',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '1rem' }}>{selected.icon ?? NODE_ICONS[selected.type]}</span>
+                <SystemIcon type={selected.type} />
                 <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>{selected.label}</span>
                 <span style={{ fontSize: '0.72rem', color: 'var(--muted)', background: 'var(--surface-2)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>{selected.type}</span>
               </div>

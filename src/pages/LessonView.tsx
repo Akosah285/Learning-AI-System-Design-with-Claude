@@ -1,15 +1,14 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect, useCallback } from 'react'
-import { motion } from 'framer-motion'
 import { useLesson } from '../hooks/useLesson'
 import { isLessonUnlocked } from '../hooks/useProgress'
 import { useProgressStore } from '../store/progressStore'
-import { getNextLessonId } from '../utils/lessonHelpers'
+import { getNextLessonId, getPrevLessonId } from '../utils/lessonHelpers'
 import { LessonBlock } from '../components/lesson/LessonBlock'
 import { CompletionBanner } from '../components/lesson/CompletionBanner'
 import { QuizModal } from '../components/quiz/QuizModal'
-import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
+import { Icon } from '../components/ui/Icon'
 import type { QuizAttempt } from '../types/progress'
 
 export function LessonView() {
@@ -34,7 +33,7 @@ export function LessonView() {
       markStarted(lessonId)
       setCurrentLesson(lessonId)
     }
-  }, [lessonId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lessonId, lesson, unlocked, markStarted, setCurrentLesson])
 
   useEffect(() => {
     setReachedBottom(false)
@@ -63,47 +62,63 @@ export function LessonView() {
 
   if (!lesson) {
     return (
-      <div style={{ padding: '3rem', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '1.2rem', color: 'var(--muted)' }}>Lesson not found</h2>
+      <div className="wb-empty-state">
+        <h1>Lesson not found</h1>
         <p style={{ color: 'var(--muted)', fontSize: '0.85rem', marginTop: '0.5rem' }}>ID: {lessonId ?? 'none'}</p>
-        <Button variant="secondary" onClick={() => navigate('/')} style={{ marginTop: '1rem' }}>Back to Dashboard</Button>
+        <Button variant="secondary" onClick={() => navigate('/')} style={{ marginTop: '1rem' }}>Course overview</Button>
       </div>
     )
   }
 
   if (!unlocked) {
     return (
-      <div style={{ padding: '3rem', textAlign: 'center' }}>
-        <p style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>🔒</p>
-        <h2 style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>Lesson Locked</h2>
+      <div className="wb-empty-state">
+        <Icon name="lock" />
+        <h1>Lesson locked</h1>
         <p style={{ color: 'var(--muted)', marginBottom: '1rem' }}>Complete the previous lesson first.</p>
-        <Button variant="secondary" onClick={() => navigate('/')}>Back to Dashboard</Button>
+        <Button variant="secondary" onClick={() => navigate('/')}>Course overview</Button>
       </div>
     )
   }
 
   const nextId = lessonId ? getNextLessonId(lessonId) : null
+  const previousId = lessonId ? getPrevLessonId(lessonId) : null
 
   return (
-    <div style={{ maxWidth: '740px', margin: '0 auto', padding: '2rem 1.5rem 4rem' }}>
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ marginBottom: '2rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
-          <Badge color="blue">Chapter {lesson.meta.chapter}</Badge>
-          <Badge color="muted">Lesson {lesson.meta.lesson}</Badge>
-          <Badge color="muted">~{lesson.meta.estimatedMinutes} min</Badge>
-          {lesson.meta.tags.map(t => <Badge key={t} color="purple">{t}</Badge>)}
+    <article className="wb-lesson">
+      <div className="wb-breadcrumb">
+        <Link to="/">Course overview</Link><span>/</span>
+        <Link to={`/?chapter=${lesson.meta.chapter}`}>Chapter {String(lesson.meta.chapter).padStart(2, '0')}</Link>
+        <span>/</span><span>Lesson {String(lesson.meta.lesson).padStart(2, '0')}</span>
+      </div>
+      <header className="wb-lesson-header">
+        <div className="wb-page-index"><span /> Chapter {String(lesson.meta.chapter).padStart(2, '0')} / Lesson {String(lesson.meta.lesson).padStart(2, '0')}</div>
+        <h1>{lesson.meta.title}</h1>
+        <p>{lesson.meta.subtitle}</p>
+        <div className="wb-lesson-meta">
+          <span>About {lesson.meta.estimatedMinutes} min</span>
+          <span>{lesson.blocks.length} sections</span>
+          {lp?.completedAt && <span className="wb-lesson-complete"><Icon name="check" /> Completed</span>}
         </div>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.4rem' }}>{lesson.meta.title}</h1>
-        <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>{lesson.meta.subtitle}</p>
-      </motion.div>
+        <div className="wb-lesson-tags" aria-label="Lesson topics">
+          {lesson.meta.tags.map(tag => <span key={tag}>{tag}</span>)}
+        </div>
+      </header>
 
-      {lesson.blocks.map((block, i) => (
-        <motion.div key={block.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
+      <div className="wb-lesson-body">
+      {lesson.blocks.map(block => (
+        <div key={`${lessonId}-${block.id}`} className={`wb-lesson-block wb-block-${block.type}`}>
           <LessonBlock block={block} lessonId={lessonId ?? ''} onInlineAnswer={(blockId, correct) => {
             if (lessonId) recordInline(lessonId, blockId, correct)
           }} />
-        </motion.div>
+        </div>
       ))}
+      </div>
+
+      <nav className="wb-lesson-pagination" aria-label="Lesson navigation">
+        {previousId ? <Link to={`/lesson/${previousId}`}><Icon name="back" /> Previous lesson</Link> : <Link to="/">Course overview</Link>}
+        <Link to={`/?chapter=${lesson.meta.chapter}`}>View chapter <Icon name="arrow" /></Link>
+      </nav>
 
       <CompletionBanner
         lessonCompleted={reachedBottom}
@@ -114,8 +129,9 @@ export function LessonView() {
       />
 
       {quizOpen && (
-        <QuizModal quiz={lesson.quiz} open={quizOpen} onClose={() => setQuizOpen(false)} onComplete={handleQuizComplete} />
+        <QuizModal quiz={lesson.quiz} open={quizOpen} completionFocusId={nextId ? 'next-lesson-action' : 'completion-title'}
+          onClose={() => setQuizOpen(false)} onComplete={handleQuizComplete} />
       )}
-    </div>
+    </article>
   )
 }

@@ -26,15 +26,14 @@ export function InlineQuizBlock({ block, lessonId: _lessonId, onAnswer }: Props)
   }
 
   return (
-    <div style={{
+    <section aria-label="Check your understanding" style={{
       margin: '1.25rem 0', background: 'var(--surface-2)',
       border: `1px solid ${submitted ? (correct ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)') : 'var(--border)'}`,
       borderRadius: '12px', padding: '1.25rem', transition: 'border-color 0.3s',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-        <span style={{ fontSize: '0.9rem' }}>&#x1F914;</span>
-        <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--blue)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Check Your Understanding
+        <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--muted)' }}>
+          Check your understanding
         </span>
       </div>
 
@@ -52,11 +51,11 @@ export function InlineQuizBlock({ block, lessonId: _lessonId, onAnswer }: Props)
               else if (isSelected && !isCorrectOpt) { bg = 'rgba(239,68,68,0.1)'; border = 'rgba(239,68,68,0.5)' }
             } else if (isSelected) { bg = 'var(--blue-glow)'; border = 'var(--blue)' }
             return (
-              <button key={opt} disabled={submitted} onClick={() => setSelected(opt)} style={{
+              <button key={opt} disabled={submitted} onClick={() => setSelected(opt)} aria-pressed={isSelected} style={{
                 background: bg, border: `1px solid ${border}`, borderRadius: '8px',
                 padding: '0.6rem 0.9rem', textAlign: 'left',
                 cursor: submitted ? 'default' : 'pointer', fontSize: '0.875rem',
-                color: 'var(--text)', transition: 'all 0.15s',
+                color: 'var(--text)', transition: 'border-color 0.15s, background-color 0.15s',
                 display: 'flex', alignItems: 'center', gap: '0.5rem',
               }}>
                 <span style={{
@@ -72,7 +71,7 @@ export function InlineQuizBlock({ block, lessonId: _lessonId, onAnswer }: Props)
         </div>
       ) : (
         <input type="text" disabled={submitted} value={selected} onChange={e => setSelected(e.target.value)}
-          placeholder="Type your answer..." onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }}
+          aria-label={q.prompt} placeholder="Your answer" onKeyDown={e => { if (e.key === 'Enter') handleSubmit() }}
           style={{
             width: '100%', padding: '0.6rem 0.9rem', background: 'var(--surface)',
             border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text)',
@@ -81,7 +80,7 @@ export function InlineQuizBlock({ block, lessonId: _lessonId, onAnswer }: Props)
         />
       )}
 
-      {!submitted && <Button size="sm" onClick={handleSubmit} disabled={!selected}>Check Answer</Button>}
+      {!submitted && <Button size="sm" onClick={handleSubmit} disabled={!selected}>Check answer</Button>}
 
       <AnimatePresence>
         {submitted && (
@@ -90,13 +89,13 @@ export function InlineQuizBlock({ block, lessonId: _lessonId, onAnswer }: Props)
             background: correct ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
             border: `1px solid ${correct ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`,
           }}>
-            <p style={{ fontSize: '0.85rem', fontWeight: 600, color: correct ? 'var(--green)' : 'var(--red)', marginBottom: '0.4rem' }}>
-              {correct ? '\u2713 Correct!' : '\u2717 Not quite.'}
+            <p role="status" style={{ fontSize: '0.85rem', fontWeight: 500, color: correct ? 'var(--green)' : 'var(--red)', marginBottom: '0.4rem' }}>
+              {correct ? 'Correct' : 'Incorrect'}
             </p>
             <p style={{ fontSize: '0.85rem', color: 'var(--muted)', lineHeight: 1.6 }}>{q.explanation}</p>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </section>
   )
 }
