@@ -60,8 +60,8 @@ export const lesson = createShortLesson({
   ],
   recall: {
     type: 'fill_blank',
-    prompt: 'Which two-word requirement means each customer organization’s identity must scope its configuration, conversation history, retrieval results, and tool access, not only its login?',
-    acceptedAnswers: ['tenant isolation', 'isolation', 'multi-tenant isolation', 'data isolation'],
-    explanation: 'In a multi-tenant chatbot, tenant identity and authorization must travel with every data access. Checking it only at login would let one tenant reach another tenant’s data later in the request path.',
+    prompt: 'In the lesson\'s chatbot request path, which component sits between the conversation service and retrieval or tools, and picks a model based on task fit and availability? Give the two-word name.',
+    acceptedAnswers: ['model router', 'router', 'model routing', 'LLM router'],
+    explanation: 'The lesson\'s path runs from client and API gateway through the conversation service to a model router, then retrieval or tools and a response stream. When several models are available, the router chooses by task fit and availability, with a safe fallback.',
   },
 })

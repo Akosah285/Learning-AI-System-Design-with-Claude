@@ -44,10 +44,10 @@ export const lesson = createShortLesson({
     prompt: 'Match each tool-design safeguard to the risk or job it handles.',
     pairs: [
       { left: 'Idempotency', right: 'Stops retries from repeating the same side effect' },
-      { left: 'Input schema', right: 'Limits and clarifies the arguments a tool accepts' },
+      { left: 'Trusted application state', right: 'Basis for validating identifiers, not just a schema' },
       { left: 'Confirmation', right: 'Approval obtained before a consequential action runs' },
       { left: 'Timeouts', right: 'Bound how long a call to an external service waits' },
     ],
-    explanation: 'The model only proposes a call, so the application must make execution safe. These safeguards limit arguments, gate sensitive actions, and keep retries and slow services from causing harm.',
+    explanation: 'The model only proposes a call, so the application must make execution safe. It validates identifiers and values against trusted state, gates sensitive actions, and keeps retries and slow services from causing harm.',
   },
 })

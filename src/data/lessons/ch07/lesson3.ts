@@ -41,8 +41,8 @@ export const lesson = createShortLesson({
   ],
   recall: {
     type: 'fill_blank',
-    prompt: 'In a multi-agent design, which component assigns work to the workers and combines their results?',
-    acceptedAnswers: ['coordinator', 'orchestrator', 'coordinator agent', 'orchestrator agent'],
-    explanation: 'The coordinator, or orchestrator, assigns work, combines results, and decides what to do with missing or conflicting outputs. It should be able to stop rather than continue without bounds.',
+    prompt: 'Besides final answers, the lesson says to evaluate a two-word category of multi-agent problems: duplicated work, missing context, disagreement, and excessive retries. Name it.',
+    acceptedAnswers: ['coordination failures', 'coordination failure', 'coordination errors', 'coordination problems'],
+    explanation: 'Coordination failures are the extra ways a multi-agent design can go wrong beyond a bad final answer. Evaluating them shows whether the added agents are worth their cost compared with a simpler workflow.',
   },
 })

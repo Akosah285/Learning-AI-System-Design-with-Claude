@@ -41,14 +41,9 @@ export const lesson = createShortLesson({
     { prompt: 'What must the delivery path enforce?', options: ['Authorization and any applicable retention rules', 'The model’s confidence in its own output', 'Public access for every completed job', 'Concealment of failed jobs from the requester'], correctIndex: 0, explanation: 'Generated files remain data assets and require access and lifecycle controls.' },
   ],
   recall: {
-    type: 'drag_match',
-    prompt: 'Match each stage of an image job to what happens during it.',
-    pairs: [
-      { left: 'Validate and authorize', right: 'Check permissions, policy, and quota before using capacity' },
-      { left: 'Queue the job', right: 'Create a job record so slow work does not block others' },
-      { left: 'Generate and inspect', right: 'Run the model and apply output checks before publishing' },
-      { left: 'Store and deliver', right: 'Save with access and retention data, then serve it' },
-    ],
-    explanation: 'Image generation is a job lifecycle, not a single call. Checks before capacity is used, a queued job record, output inspection, and controlled delivery each protect cost, users, or data.',
+    type: 'fill_blank',
+    prompt: 'Many image products handle generation asynchronously. What two-word item does the product return right away so the client can track status and poll for the result?',
+    acceptedAnswers: ['job ID', 'job identifier', 'job IDs'],
+    explanation: 'Image generation can take longer than a text completion, so the product returns a job ID at once. The client uses it to track status and get notified or poll when the result is ready.',
   },
 })

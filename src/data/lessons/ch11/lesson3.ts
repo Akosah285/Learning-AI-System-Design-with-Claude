@@ -59,8 +59,8 @@ export const lesson = createShortLesson({
   ],
   recall: {
     type: 'fill_blank',
-    prompt: 'Name the one-word artifact a code assistant should show for a proposed repository edit, so the developer can review or revert it before confirming.',
-    acceptedAnswers: ['diff', 'diffs', 'proposed diff', 'reviewable diff', 'patch'],
-    explanation: 'Showing the proposed diff keeps the boundary between suggestion and action visible. The developer stays in control because consequential edits need review and confirmation.',
+    prompt: 'Repository files and comments may hold untrusted instructions. Fill the blank: treat retrieved code as ____ rather than privileged instructions.',
+    acceptedAnswers: ['data', 'untrusted data', 'plain data'],
+    explanation: 'Repository files and comments can contain secrets or untrusted instructions. Treating retrieved code as data, not privileged instructions, keeps it from steering the assistant, and tool access stays narrow and auditable.',
   },
 })

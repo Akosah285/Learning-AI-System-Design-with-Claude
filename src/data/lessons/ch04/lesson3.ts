@@ -45,9 +45,9 @@ export const lesson = createShortLesson({
     prompt: 'Match each workload trait or control to what the lesson says it does.',
     pairs: [
       { left: 'Long prompts', right: 'Consume memory and add to prefill work' },
-      { left: 'Long generations', right: 'Hold server resources over a longer time' },
+      { left: 'Long generations', right: 'Hold server resources for an extended time' },
       { left: 'Scheduler', right: 'Admits requests after checking available memory' },
-      { left: 'Queue bounds', right: 'Stop throughput gains causing unbounded waits' },
+      { left: 'Queue bounds', right: 'Stop throughput gains from creating endless waits' },
     ],
     explanation: 'Long prompts and long generations use memory and server time in different ways, so the scheduler checks available memory and capacity before admitting work. Queue bounds, timeouts, and fair scheduling keep throughput gains from creating unbounded user waits.',
   },

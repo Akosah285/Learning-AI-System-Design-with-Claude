@@ -59,13 +59,13 @@ export const lesson = createShortLesson({
   ],
   recall: {
     type: 'drag_match',
-    prompt: 'Match each part of the AI search design to its job.',
+    prompt: 'Match each design element to what the lesson says it does or requires.',
     pairs: [
-      { left: 'Ingestion path', right: 'Extracts, chunks, and refreshes documents ahead of queries' },
-      { left: 'Authorization', right: 'Keeps restricted passages out of retrieved results' },
-      { left: 'Citations', right: 'Links the answer to evidence a reader can inspect' },
-      { left: 'Unsupported-answer fallback', right: 'Abstains or asks when the evidence is weak' },
+      { left: 'Source versions', right: 'Show when content must be deleted or reindexed' },
+      { left: 'Traces', right: 'Tie each answer to retrieved IDs for diagnosis' },
+      { left: 'Freshness requirements', right: 'Shape ingestion cadence, storage, and operations' },
+      { left: 'Cached results', right: 'Must not be reused across permission boundaries' },
     ],
-    explanation: 'Ingestion prepares content before queries, authorization must be enforced during retrieval, and citations make answers traceable. When evidence is weak, the system should abstain or ask instead of guessing.',
+    explanation: 'Tracking source versions and freshness keeps the index current, and cached results must respect the same permissions as live retrieval. Traces that link answers to retrieved source IDs let failures be diagnosed without exposing extra document content.',
   },
 })

@@ -41,8 +41,8 @@ export const lesson = createShortLesson({
   ],
   recall: {
     type: 'fill_blank',
-    prompt: 'A trace links the operations of one request into a single path. What is each timed unit of work inside a trace called?',
-    acceptedAnswers: ['span', 'spans', 'trace span'],
-    explanation: 'Spans record the duration and outcome of individual stages such as retrieval, the model call, or a tool lookup. Separate spans show where a slow request actually spent its time.',
+    prompt: 'Which three-letter acronym names the target you define around a service outcome, such as latency or successful completion?',
+    acceptedAnswers: ['SLO', 'SLOs', 'service-level objective', 'service-level objectives'],
+    explanation: 'The lesson defines an SLO around a service outcome such as latency or successful completion. Alerts should fire on meaningful sustained problems against that target, not on every transient variation.',
   },
 })

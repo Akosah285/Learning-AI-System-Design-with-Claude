@@ -42,8 +42,8 @@ export const lesson = createShortLesson({
   ],
   recall: {
     type: 'fill_blank',
-    prompt: 'When every request follows the same steps, the lesson recommends starting with this kind of workflow instead of an agent loop. Name it.',
-    acceptedAnswers: ['deterministic workflow', 'fixed workflow', 'deterministic', 'fixed'],
-    explanation: 'A deterministic workflow is easier to test and operate when the task has a known sequence. Add a loop only when intermediate observations change the next useful action.',
+    prompt: 'When you bound an agent loop, which check does the lesson say must stay outside model judgment?',
+    acceptedAnswers: ['authorization', 'authorisation', 'permissions', 'access control'],
+    explanation: 'The lesson sets allowed tools, step limits, timeouts, and a stopping condition, and keeps authorization outside model judgment. The application, not the model, decides what the caller may do.',
   },
 })

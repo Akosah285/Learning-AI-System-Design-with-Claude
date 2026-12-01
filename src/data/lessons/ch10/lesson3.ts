@@ -58,13 +58,13 @@ export const lesson = createShortLesson({
   ],
   recall: {
     type: 'drag_match',
-    prompt: 'Match each storage and network term to what it describes.',
+    prompt: 'Match each unit or term to what the lesson says it describes.',
     pairs: [
-      { left: 'Storage', right: 'Amount of data retained at a point in time' },
-      { left: 'Bandwidth', right: 'Rate at which data is transferred' },
-      { left: 'Retention window', right: 'How many days of daily growth are kept' },
-      { left: 'Replicas', right: 'Extra copies added on top of raw retained data' },
+      { left: 'GiB', right: 'Counted as 1,024 MB in the lesson\'s estimate' },
+      { left: 'Mbps', right: 'Number of bits transferred per second' },
+      { left: 'MB/day', right: 'Volume measured across a time window' },
+      { left: 'Replicas', right: 'Extra copies on top of raw retained data' },
     ],
-    explanation: 'Storage is a retained volume and bandwidth is a transfer rate, so keep their units distinct. Retained storage grows with the retention window, and replicas add overhead beyond the raw estimate.',
+    explanation: 'MB/day is a volume over a time window and Mbps is a transfer rate, so convert explicitly before comparing them. The estimate uses 1,024 MB per GiB, and replicas add overhead beyond the raw retained data.',
   },
 })

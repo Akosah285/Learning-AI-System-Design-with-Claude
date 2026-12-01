@@ -45,7 +45,7 @@ export const lesson = createShortLesson({
     pairs: [
       { left: 'Context reduction', right: 'Cuts input tokens spent on irrelevant passages' },
       { left: 'Output caps', right: 'Stops runaway generations from inflating spend' },
-      { left: 'Model routing', right: 'Sends routine requests to a cheaper model' },
+      { left: 'Model routing', right: 'Keeps routine requests off a costly path' },
       { left: 'Caching', right: 'Avoids repeated work when reuse is safe' },
     ],
     explanation: 'Each lever fits a different measured cost driver, so attribute spend first. Then recheck quality, latency, and failure rates, since a cheaper path can still harm the user outcome.',

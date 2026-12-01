@@ -56,13 +56,13 @@ export const lesson = createShortLesson({
   ],
   recall: {
     type: 'drag_match',
-    prompt: 'Match each estimation idea to what it means in this lesson.',
+    prompt: 'Match each estimation step or term to what the lesson says about it.',
     pairs: [
-      { left: 'Little’s Law', right: 'Average in-flight work equals throughput times average time' },
-      { left: 'Average request rate', right: 'Requests per day divided by 86,400 seconds' },
-      { left: 'Peak factor', right: 'Assumed multiplier from average load to burst load' },
       { left: 'Define the boundary', right: 'Decide whether to count user requests or model calls' },
+      { left: 'Peak factor', right: 'Assumed multiplier from average load to burst load' },
+      { left: 'Capacity tests', right: 'Use representative input lengths and request mix' },
+      { left: 'Add uncertainty', right: 'Call out long-tail requests, retries, and burstiness' },
     ],
-    explanation: 'A first estimate converts daily volume to a per-second rate, applies Little’s Law for average in-flight work, and states a peak assumption. A clear boundary keeps user requests and internal model calls from being mixed.',
+    explanation: 'A first estimate starts by fixing what it counts and states a peak factor instead of treating the average as the peak. Capacity tests need a representative request mix, and the estimate should name what could make real load higher.',
   },
 })
