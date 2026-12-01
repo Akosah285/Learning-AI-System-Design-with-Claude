@@ -22,14 +22,14 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'What should be clarified early for a multi-tenant chatbot?',
-    options: ['Tenant boundaries, user roles, data access, and product tasks', 'The preferred programming language only', 'A model vendor before requirements', 'The logo design'],
+    options: ['Tenant boundaries, user roles, data access, and product tasks', 'The framework and programming language before user needs', 'A model provider before defining data and latency requirements', 'A shared conversation experience before tenant isolation rules'],
     correctIndex: 0,
     explanation: 'Tenant boundaries and user needs shape data isolation and system behavior.',
   },
   continuation: '## Design for ongoing conversations\n\nConversation history can grow beyond a model context window. Decide what to retain, how to summarize or select relevant history, and how to let users delete it. Stream responses to improve perceived responsiveness, but define behavior when generation fails mid-stream. Apply quotas per tenant so a high-volume customer does not consume all shared capacity.\n\nEvaluate answer quality, tenant isolation, time to first token, completion latency, and error rates. If the platform supports multiple models, route according to task fit and availability, with a fallback that preserves safety and clearly communicates limitations.',
   secondCheck: {
     prompt: 'Why apply quotas per tenant in a shared chatbot platform?',
-    options: ['To prevent one tenant from consuming disproportionate shared capacity', 'To make conversation history public', 'To guarantee every answer is correct', 'To remove authentication'],
+    options: ['To prevent one tenant from consuming disproportionate shared capacity', 'To let tenants inspect one another’s conversation history', 'To guarantee answer quality for every tenant', 'To replace identity checks across the platform'],
     correctIndex: 0,
     explanation: 'Tenant-aware limits help protect fairness and platform reliability.',
   },
@@ -53,9 +53,9 @@ export const lesson = createShortLesson({
     ],
   },
   review: [
-    { prompt: 'What is a key multi-tenant requirement?', options: ['Keep data and authorization scoped to the correct tenant', 'Share all conversation history', 'Use one global access rule for every customer', 'Skip identity checks after login'], correctIndex: 0, explanation: 'Tenant isolation must apply across stored and retrieved data.' },
-    { prompt: 'What should a design do with long conversation history?', options: ['Define retention and a strategy for selecting or summarizing context', 'Send the full history without limits forever', 'Delete authorization metadata', 'Ignore context-window constraints'], correctIndex: 0, explanation: 'History grows and needs product, privacy, and context management decisions.' },
-    { prompt: 'Why stream a generated response?', options: ['It can improve perceived responsiveness while generation continues', 'It guarantees correctness', 'It removes model latency', 'It prevents all partial failures'], correctIndex: 0, explanation: 'Streaming can show progress earlier but still needs clear handling of interrupted output.' },
-    { prompt: 'What should a mock interview answer make explicit?', options: ['Assumptions, component choices, trade-offs, and failure handling', 'Only a list of vendor names', 'A precise capacity number without inputs', 'A single model choice with no rationale'], correctIndex: 0, explanation: 'Interviewers need to see reasoning and how the design meets requirements.' },
+    { prompt: 'What is a key multi-tenant requirement?', options: ['Keep data and authorization scoped to the correct tenant', 'Share conversation history across tenants for consistency', 'Apply one global data-access rule to every customer', 'Trust an earlier login without checking tenant context'], correctIndex: 0, explanation: 'Tenant isolation must apply across stored and retrieved data.' },
+    { prompt: 'What should a design do with long conversation history?', options: ['Define retention and a strategy for selecting or summarizing context', 'Send all prior messages without a retention or size limit', 'Remove tenant metadata when summarizing old turns', 'Assume the model context window will not constrain history'], correctIndex: 0, explanation: 'History grows and needs product, privacy, and context management decisions.' },
+    { prompt: 'Why stream a generated response?', options: ['It can improve perceived responsiveness while generation continues', 'It guarantees that generated claims are correct', 'It removes the time needed to generate tokens', 'It prevents interruptions from causing partial responses'], correctIndex: 0, explanation: 'Streaming can show progress earlier but still needs clear handling of interrupted output.' },
+    { prompt: 'What should a mock interview answer make explicit?', options: ['Assumptions, component choices, trade-offs, and failure handling', 'Vendor names without how they meet stated requirements', 'A precise capacity estimate without workload assumptions', 'A model choice without rationale or evaluation'], correctIndex: 0, explanation: 'Interviewers need to see reasoning and how the design meets requirements.' },
   ],
 })

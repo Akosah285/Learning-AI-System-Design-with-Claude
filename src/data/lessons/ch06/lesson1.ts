@@ -29,7 +29,7 @@ export const lesson = createShortLesson({
   continuation: '## Fine-tuning is a means, not a milestone\n\nSupervised fine-tuning teaches a model from examples of desired inputs and outputs. Parameter-efficient methods such as LoRA train smaller update matrices; QLoRA also uses a quantized frozen base. These approaches can reduce resource requirements, but the actual quality and savings depend on data, model, hardware, and training setup.\n\nKeep training examples representative and separate evaluation data from training data. Compare the tuned model with the untuned baseline, and include failure cases that matter to users. If a prompt-only or retrieval-based design meets the requirement, it may be simpler to maintain.',
   secondCheck: {
     prompt: 'What is a good reason to consider fine-tuning?',
-    options: ['A stable behavior gap persists and representative training and evaluation data are available', 'The product needs new facts that change every day', 'Success criteria are still undefined for the behavior', 'One example scores slightly below an arbitrary target'],
+    options: ['A persistent behavior gap with representative training and evaluation data', 'The product needs new facts that change every day', 'Success criteria are still undefined for the behavior', 'One example scores slightly below an arbitrary target'],
     correctIndex: 0,
     explanation: 'Tuning may help a repeatable behavior gap, but it requires suitable data and evaluation.',
   },

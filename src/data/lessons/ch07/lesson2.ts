@@ -28,7 +28,7 @@ export const lesson = createShortLesson({
   continuation: '## Design tools for safe execution\n\nExpose small tools with clear names, typed arguments, and limited authority. Validate identifiers and values against trusted application state, not just a schema. Use idempotency or duplicate detection for actions that could be retried, and set timeouts for external services. Return explicit errors when a tool fails so the system can recover or ask the user what to do.\n\nFor sensitive actions, separate read tools from write tools and use confirmation or human approval. Log the action and outcome while avoiding unnecessary personal data. Evaluate correct tool choice, argument validity, permission failures, and recovery from tool errors.',
   secondCheck: {
     prompt: 'Why should a payment or account-change tool handle duplicate requests safely?',
-    options: ['Retries or repeated model proposals can otherwise perform the action more than once', 'A typed schema prevents a valid request from being repeated', 'A model proposal is always unique within one conversation', 'Repeating a side effect makes the result more reliable'],
+    options: ['Retries can otherwise perform the same side effect more than once', 'A typed schema prevents a valid request from being repeated', 'A model proposal is always unique within one conversation', 'Repeating a side effect makes the result more reliable'],
     correctIndex: 0,
     explanation: 'Network errors and retries can cause repeated calls, so side-effecting tools need appropriate idempotency or duplicate handling.',
   },

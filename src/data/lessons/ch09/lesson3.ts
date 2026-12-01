@@ -21,22 +21,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'A response is slow, but the end-to-end duration alone does not reveal why. What helps most?',
-    options: ['A trace with separate retrieval, model, and tool spans', 'More unstructured prompt logs', 'Only a daily average', 'A new model without measurement'],
+    options: ['A trace with separate retrieval, model, and tool spans', 'More full-prompt logs without timing each request stage', 'A daily duration average with no component breakdown', 'A new model deployment before locating the delay'],
     correctIndex: 0,
     explanation: 'Per-stage spans show where time was spent and help identify the bottleneck.',
   },
   continuation: '## Monitor quality with care\n\nOperational metrics can show a service is available while answers are poor. Use task-appropriate quality measures, sampled human review, and user feedback to detect behavior changes. Define an SLO around the service outcome, such as latency or successful completion, and alert on meaningful sustained problems rather than every transient variation.\n\nDo not put full prompts, retrieved documents, or personal data into telemetry by default. Prefer counts, IDs, timings, and redacted attributes; sample or secure any content needed for debugging. Limit retention and access, and make sure operators know how to investigate a trace without exposing unnecessary data.',
   secondCheck: {
     prompt: 'Why should observability avoid collecting every full prompt and response by default?',
-    options: ['They may contain sensitive data and increase exposure and retention risk', 'Raw text never helps debugging', 'Telemetry cannot store strings', 'It always increases model accuracy'],
+    options: ['They may contain sensitive data and increase exposure and retention risk', 'Full text is always safe to retain when used for debugging', 'Telemetry systems cannot capture prompt or response strings', 'Collecting more user text automatically improves answer quality'],
     correctIndex: 0,
     explanation: 'Collect the minimum useful data and protect any content retained for investigation.',
   },
   hint: { summary: 'Separate service health from answer quality', content: 'A low error rate does not prove the model is useful. Track both operational objectives and task-specific quality signals.' },
   review: [
-    { prompt: 'What does distributed tracing help connect?', options: ['Operations across a single request path', 'Only model training data', 'All users’ private content', 'A prompt to a permanent model change'], correctIndex: 0, explanation: 'A trace links work across services and components for diagnosis.' },
-    { prompt: 'What is a span?', options: ['A timed unit of work within a trace', 'A model token budget', 'A database authorization rule', 'A cache invalidation method'], correctIndex: 0, explanation: 'Spans represent individual operations and their timing or outcome.' },
-    { prompt: 'Why monitor quality separately from availability?', options: ['A service can respond successfully with an incorrect or unhelpful answer', 'Availability always measures correctness', 'Quality is the same as throughput', 'A healthy server guarantees grounding'], correctIndex: 0, explanation: 'Service health and model-task quality describe different outcomes.' },
-    { prompt: 'What is a privacy-aware telemetry practice?', options: ['Minimize and protect sensitive content while retaining useful operational signals', 'Log all user text forever', 'Share traces broadly', 'Disable retention controls'], correctIndex: 0, explanation: 'Data minimization and access controls reduce telemetry risk while preserving diagnostic value.' },
+    { prompt: 'What does distributed tracing help connect?', options: ['Operations across a single request path', 'Training examples across unrelated model runs', 'Private content from every user account', 'A prompt change to permanent model-weight updates'], correctIndex: 0, explanation: 'A trace links work across services and components for diagnosis.' },
+    { prompt: 'What is a span?', options: ['A timed unit of work within a trace', 'A token limit for a generated response', 'An authorization rule for a database record', 'A policy that expires cached responses'], correctIndex: 0, explanation: 'Spans represent individual operations and their timing or outcome.' },
+    { prompt: 'Why monitor quality separately from availability?', options: ['A service can respond successfully with an incorrect or unhelpful answer', 'An available endpoint proves its answers are correct', 'Quality and throughput describe the same service outcome', 'A healthy server guarantees every answer is grounded'], correctIndex: 0, explanation: 'Service health and model-task quality describe different outcomes.' },
+    { prompt: 'What is a privacy-aware telemetry practice?', options: ['Minimize and protect sensitive content while retaining useful operational signals', 'Keep full user text indefinitely to support future debugging', 'Give all operators access to every trace by default', 'Disable retention limits so historical traces remain available'], correctIndex: 0, explanation: 'Data minimization and access controls reduce telemetry risk while preserving diagnostic value.' },
   ],
 })

@@ -21,14 +21,14 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'Why separate document ingestion from the user query path?',
-    options: ['Indexing can happen ahead of time while queries need low-latency retrieval', 'It guarantees every answer is correct', 'It removes access filtering', 'It means sources never change'],
+    options: ['Indexing can happen ahead of time while queries need low-latency retrieval', 'Separate paths guarantee that generated answers are correct', 'Indexing ahead of time removes the need for query-time access checks', 'An indexed source does not need freshness updates'],
     correctIndex: 0,
     explanation: 'Separating paths clarifies update processing and keeps the query path focused on retrieval and response.',
   },
   continuation: '## Make freshness and permissions explicit\n\nA relevant answer can still be unsafe if it comes from a document the user cannot access. Apply authorization during retrieval and ensure cached results cannot cross permission boundaries. Track source versions and delete or reindex content when it changes. Freshness requirements affect ingestion cadence, storage, and operational complexity.\n\nEvaluate retrieval independently from generation: did useful passages appear, and were they ranked well? Then measure whether the final answer is supported by those passages. Keep traces linking the answer to retrieved source IDs so failures can be diagnosed without exposing unnecessary document contents.',
   secondCheck: {
     prompt: 'The answer cites a passage the user is not allowed to see. Which design boundary failed?',
-    options: ['Authorization in the retrieval or result-delivery path', 'The answer’s writing style', 'The model temperature', 'The embedding dimension only'],
+    options: ['Authorization in the retrieval or result-delivery path', 'Answer style controls in the generation prompt', 'Sampling settings used to generate the response', 'Embedding size without a tenant access filter'],
     correctIndex: 0,
     explanation: 'Permissions must be enforced before restricted content is retrieved or returned.',
   },
@@ -52,9 +52,9 @@ export const lesson = createShortLesson({
     ],
   },
   review: [
-    { prompt: 'What is the ingestion path responsible for?', options: ['Preparing and indexing source content before queries use it', 'Authorizing every user interaction by itself', 'Generating every answer in real time', 'Replacing source updates'], correctIndex: 0, explanation: 'Ingestion prepares content for efficient query-time search.' },
-    { prompt: 'When should access filtering happen?', options: ['Before restricted passages are exposed to the user or model', 'After the answer has been returned', 'Only during offline evaluation', 'Only in the prompt text'], correctIndex: 0, explanation: 'Authorization must be enforced in the data path.' },
-    { prompt: 'What does a citation prove?', options: ['It identifies evidence to inspect but does not guarantee the answer follows it', 'It guarantees correctness', 'It proves all relevant sources were retrieved', 'It updates model weights'], correctIndex: 0, explanation: 'Citations support traceability; evaluate the answer against the cited source.' },
-    { prompt: 'What should be measured separately?', options: ['Retrieval, ranking, answer support, and end-to-end user success', 'Only the model’s parameter count', 'Only page load time', 'Only index size'], correctIndex: 0, explanation: 'Stage metrics help diagnose problems while end-to-end measures check the user outcome.' },
+    { prompt: 'What is the ingestion path responsible for?', options: ['Preparing and indexing source content before queries use it', 'Checking permissions for every user request on its own', 'Generating each response at query time', 'Keeping source content current without an update process'], correctIndex: 0, explanation: 'Ingestion prepares content for efficient query-time search.' },
+    { prompt: 'When should access filtering happen?', options: ['Before restricted passages are exposed to the user or model', 'After citations and answers have been returned', 'Only when assembling the offline evaluation set', 'Only as an instruction in the generation prompt'], correctIndex: 0, explanation: 'Authorization must be enforced in the data path.' },
+    { prompt: 'What does a citation prove?', options: ['It identifies evidence to inspect but does not guarantee the answer follows it', 'It guarantees the answer accurately reflects its source', 'It proves retrieval found every relevant source document', 'It updates model weights with the cited passage'], correctIndex: 0, explanation: 'Citations support traceability; evaluate the answer against the cited source.' },
+    { prompt: 'What should be measured separately?', options: ['Retrieval, ranking, answer support, and end-to-end user success', 'Parameter count and training loss for the final model', 'Page load time without retrieval or answer measures', 'Index size without query or task outcomes'], correctIndex: 0, explanation: 'Stage metrics help diagnose problems while end-to-end measures check the user outcome.' },
   ],
 })

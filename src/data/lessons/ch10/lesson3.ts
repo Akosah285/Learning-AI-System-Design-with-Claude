@@ -21,14 +21,14 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'What is the raw storage estimate for 100,000 files/day at 0.2 MB each?',
-    options: ['About 20,000 MB/day', 'About 2,000 MB/day', 'About 200 MB/day', 'About 200,000,000 MB/day'],
+    options: ['About 20,000 MB/day', 'About 2,000 MB/day', 'About 200 MB/day', 'About 200,000 MB/day'],
     correctIndex: 0,
     explanation: '100,000 × 0.2 MB = 20,000 MB per day before retention and storage overhead.',
   },
   continuation: '## Storage growth is not bandwidth\n\nStorage is the amount retained at a point in time; bandwidth is the rate of data transfer. The same daily volume can have a low average transfer rate if spread evenly or a high peak if uploads arrive together. For a first estimate, divide megabytes by the time window and convert to megabits per second using eight bits per byte; validate peak periods separately.\n\nAccount for replicas, indexes, temporary files, backups, and generated derivatives when they are part of the design. Apply access controls and retention policies to source media and derived data. Compare the estimate with observed payload distributions before provisioning.',
   secondCheck: {
     prompt: 'Why can average daily bandwidth underestimate network capacity needs?',
-    options: ['Uploads may arrive in bursts that create higher peak transfer rates', 'Daily volume always equals peak rate', 'Storage and bandwidth are identical units', 'Retention increases upload rate automatically'],
+    options: ['Uploads may arrive in bursts that create higher peak transfer rates', 'Daily average volume gives the peak transfer rate directly', 'Retained storage and transfer rate use interchangeable units', 'A longer retention window automatically raises upload throughput'],
     correctIndex: 0,
     explanation: 'An average spreads work over time; bursty arrivals can require more peak capacity.',
   },
@@ -52,8 +52,8 @@ export const lesson = createShortLesson({
   },
   review: [
     { prompt: 'What is storage growth for 100,000 uploads at 0.2 MB each?', options: ['20,000 MB/day', '2,000 MB/day', '200 MB/day', '2 MB/day'], correctIndex: 0, explanation: 'Multiply upload count by average payload size.' },
-    { prompt: 'What does a retention window change?', options: ['The amount of accumulated data kept over time', 'The size of each upload', 'The model’s tokenization', 'The number of user requests'], correctIndex: 0, explanation: 'Longer retention accumulates more raw data if daily volume is unchanged.' },
-    { prompt: 'How does bandwidth differ from storage?', options: ['Bandwidth is a transfer rate; storage is retained volume', 'They are interchangeable units', 'Storage is always measured per second', 'Bandwidth describes retention days'], correctIndex: 0, explanation: 'Keep units and time boundaries distinct when estimating.' },
-    { prompt: 'Why estimate peaks separately?', options: ['Traffic may arrive unevenly, exceeding the daily average rate', 'Averages always include every burst', 'Peak rates require no measurement', 'Peak and average are identical'], correctIndex: 0, explanation: 'Bursts can require more network or service capacity than average volume implies.' },
+    { prompt: 'What does a retention window change?', options: ['The amount of accumulated data kept over time', 'The payload size of each new upload', 'The model’s tokenization of stored content', 'The number of user requests received each day'], correctIndex: 0, explanation: 'Longer retention accumulates more raw data if daily volume is unchanged.' },
+    { prompt: 'How does bandwidth differ from storage?', options: ['Bandwidth is a transfer rate; storage is retained volume', 'Both describe a quantity retained over the same period', 'Storage is always expressed as a rate per second', 'Bandwidth measures the number of days data is retained'], correctIndex: 0, explanation: 'Keep units and time boundaries distinct when estimating.' },
+    { prompt: 'Why estimate peaks separately?', options: ['Traffic may arrive unevenly, exceeding the daily average rate', 'Daily averages already show the highest possible burst', 'Peak rates can be derived without workload measurements', 'Peak demand is identical to average demand by definition'], correctIndex: 0, explanation: 'Bursts can require more network or service capacity than average volume implies.' },
   ],
 })

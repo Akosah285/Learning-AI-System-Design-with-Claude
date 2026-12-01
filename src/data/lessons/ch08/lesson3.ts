@@ -21,22 +21,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'A video question asks what appeared briefly between two scenes. What is a risk of sparse frame sampling?',
-    options: ['The brief event may not appear in any sampled frame', 'The transcript becomes perfectly accurate', 'The video requires no storage', 'Sampling guarantees lower total latency'],
+    options: ['The brief event may not appear in any sampled frame', 'The transcript captures every visual event between frames', 'Sparse sampling removes the need to retain source media', 'Fewer frames guarantee lower end-to-end latency'],
     correctIndex: 0,
     explanation: 'Less frequent sampling can reduce work but may miss short-lived visual events.',
   },
   continuation: '## Preserve the context your task needs\n\nFor meeting summaries, transcript text may be enough. For troubleshooting or safety review, timing, speaker turns, visual frames, and non-speech sounds may matter. Choose the simplest representation that captures the needed information, then evaluate on recordings with varied accents, noise, duration, and scene changes.\n\nProcessing long recordings can be expensive and may exceed synchronous request limits. Use bounded chunks with overlap where continuity matters, retain timestamps across chunks, and handle partial failures explicitly. Protect recordings and transcripts as potentially sensitive data, and restrict who can access both.',
   secondCheck: {
     prompt: 'Why preserve timestamps when transcribing a recording?',
-    options: ['They help connect text back to the relevant moment in the media', 'They guarantee every word is correct', 'They remove the need for access control', 'They reduce the video resolution'],
+    options: ['They help connect text back to the relevant moment in the media', 'They verify every transcribed word against the audio', 'They replace permission checks for the recording', 'They reduce the resolution of stored video frames'],
     correctIndex: 0,
     explanation: 'Timestamps support navigation and alignment; they do not guarantee transcription accuracy.',
   },
   hint: { summary: 'Start from the user’s question', content: 'Choose whether the task needs speech, visuals, timing, or non-speech sound. Processing every modality at maximum detail may add cost without improving the answer.' },
   review: [
-    { prompt: 'What can a transcript omit?', options: ['Non-speech sounds and visual context', 'Every spoken word by definition', 'Access metadata', 'File duration'], correctIndex: 0, explanation: 'A transcript captures recognized speech but not all acoustic or visual information.' },
-    { prompt: 'What is a trade-off in video frame sampling?', options: ['Lower processing work can miss brief events', 'More frames always improve accuracy at zero cost', 'Sampling removes audio', 'Frame rate enforces privacy'], correctIndex: 0, explanation: 'Sampling frequency should balance resource use with the temporal detail needed by the task.' },
-    { prompt: 'Why use timestamps or speaker boundaries?', options: ['They preserve alignment useful for review and navigation', 'They certify transcript correctness', 'They replace model evaluation', 'They remove storage needs'], correctIndex: 0, explanation: 'Alignment metadata makes it easier to locate and inspect source moments.' },
-    { prompt: 'How should long media work be handled?', options: ['Use bounded processing with explicit progress and partial-failure behavior', 'Wait synchronously without a timeout', 'Discard all status information', 'Retry forever'], correctIndex: 0, explanation: 'Long-running tasks need visible status, bounded work, and clear recovery behavior.' },
+    { prompt: 'Which source information does a speech-only transcript not represent, even when recognized words are accurate?', options: ['Non-speech sounds and visual context', 'The recognized words and their sequence', 'Timestamps added by the transcription pipeline', 'Speaker turns added by diarization'], correctIndex: 0, explanation: 'A transcript captures recognized speech but not all acoustic or visual information.' },
+    { prompt: 'What is a trade-off in video frame sampling?', options: ['Lower processing work can miss brief events', 'More frames always improve accuracy without added cost', 'Frame sampling removes the audio track from the source', 'Choosing a frame rate enforces media access permissions'], correctIndex: 0, explanation: 'Sampling frequency should balance resource use with the temporal detail needed by the task.' },
+    { prompt: 'Why use timestamps or speaker boundaries?', options: ['They preserve alignment useful for review and navigation', 'They certify that the recognized words are correct', 'They make task-specific evaluation unnecessary', 'They reduce the amount of source media stored'], correctIndex: 0, explanation: 'Alignment metadata makes it easier to locate and inspect source moments.' },
+    { prompt: 'How should long media work be handled?', options: ['Use bounded processing with explicit progress and partial-failure behavior', 'Keep the request open without a timeout until processing ends', 'Hide job state until all media processing succeeds', 'Retry every failed stage indefinitely'], correctIndex: 0, explanation: 'Long-running tasks need visible status, bounded work, and clear recovery behavior.' },
   ],
 })

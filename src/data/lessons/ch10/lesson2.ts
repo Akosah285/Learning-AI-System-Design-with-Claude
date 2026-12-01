@@ -21,14 +21,14 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'Why calculate input-token and output-token cost separately?',
-    options: ['They may use different rates and have different average volumes', 'They always have identical prices', 'Only output tokens are billed in every system', 'It removes the need to count requests'],
+    options: ['They may use different rates and have different average volumes', 'They use one rate and the same average token volume', 'Only output tokens are billed for every model service', 'Separate rates remove the need to estimate request volume'],
     correctIndex: 0,
     explanation: 'Use the current rate structure for each token category and the corresponding workload volume.',
   },
   continuation: '## Budget latency from the user’s view\n\nA streamed interface can show a first token before the full answer is complete. Track time to first token separately from total response time, and set budgets for retrieval, queueing, generation, and tool execution. Longer outputs usually take longer to finish; output limits can help but may truncate useful answers.\n\nUse percentiles and representative traffic instead of one average. Estimate peak requests and token throughput, then validate with a load test using realistic prompt and completion lengths. Revisit the estimate when provider prices, model behavior, traffic, or product quality requirements change.',
   secondCheck: {
     prompt: 'The user-visible response target is three seconds. What is the useful next step?',
-    options: ['Allocate and measure time across retrieval, queueing, generation, and tools', 'Assume the model consumes all three seconds', 'Ignore time to first token', 'Estimate using model parameter count only'],
+    options: ['Allocate and measure time across retrieval, queueing, generation, and tools', 'Assign the whole target to generation without measuring other stages', 'Ignore time to first token when responses stream to users', 'Estimate request time from parameter count alone'],
     correctIndex: 0,
     explanation: 'A latency budget is actionable when it is split across stages and measured under realistic traffic.',
   },
@@ -54,9 +54,9 @@ export const lesson = createShortLesson({
     explanation: 'This estimate uses request count × average tokens × price per million tokens. It excludes retries, caching, tools, embeddings, storage, and infrastructure; use current prices and measured token volumes for a budget.',
   },
   review: [
-    { prompt: 'How do you estimate input-token volume?', options: ['Requests × average input tokens per request', 'Requests + output price', 'Latency × model size', 'Users ÷ tokens per request'], correctIndex: 0, explanation: 'Multiply request count by the average input tokens for the selected time window.' },
-    { prompt: 'Why use separate input and output prices?', options: ['Billing rates may differ by token category', 'The two volumes are always equal', 'Only output tokens require measurement', 'It guarantees a fixed total cost'], correctIndex: 0, explanation: 'Apply the relevant current price to each token category.' },
-    { prompt: 'What does a latency budget do?', options: ['Allocates the user-facing target across system stages', 'Guarantees model quality', 'Sets token prices', 'Replaces load testing'], correctIndex: 0, explanation: 'Stage budgets make latency targets measurable and diagnosable.' },
-    { prompt: 'What must happen before using an illustrative price in a budget?', options: ['Replace it with a verified current rate and measured workload', 'Assume it never changes', 'Ignore output tokens', 'Remove the time window'], correctIndex: 0, explanation: 'Pricing and workload assumptions must reflect the current deployment.' },
+    { prompt: 'How do you estimate input-token volume?', options: ['Requests × average input tokens per request', 'Requests plus the output-token price', 'Latency multiplied by model parameter count', 'Users divided by average tokens per request'], correctIndex: 0, explanation: 'Multiply request count by the average input tokens for the selected time window.' },
+    { prompt: 'Why use separate input and output prices?', options: ['Billing rates may differ by token category', 'Both token categories always have the same rate', 'Only output tokens need to be counted', 'Separate prices guarantee a fixed total bill'], correctIndex: 0, explanation: 'Apply the relevant current price to each token category.' },
+    { prompt: 'What does a latency budget do?', options: ['Allocates the user-facing target across system stages', 'Guarantees the model meets its quality target', 'Sets current prices for input and output tokens', 'Replaces load testing at expected request volume'], correctIndex: 0, explanation: 'Stage budgets make latency targets measurable and diagnosable.' },
+    { prompt: 'What must happen before using an illustrative price in a budget?', options: ['Replace it with a verified current rate and measured workload', 'Assume the example rate does not change over time', 'Omit output tokens from the serving estimate', 'Remove the period over which usage is counted'], correctIndex: 0, explanation: 'Pricing and workload assumptions must reflect the current deployment.' },
   ],
 })

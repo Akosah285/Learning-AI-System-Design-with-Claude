@@ -22,14 +22,14 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'What does Little’s Law estimate when given throughput and average time in the system?',
-    options: ['Average in-flight work', 'Maximum possible throughput', 'The model’s parameter count', 'A guaranteed p99 latency'],
+    options: ['Average in-flight work', 'Maximum achievable throughput at peak load', 'The model’s parameter count from its configuration', 'The slowest request’s guaranteed p99 latency'],
     correctIndex: 0,
     explanation: 'For a stable system and consistent boundaries, average work in the system is throughput multiplied by average time.',
   },
   continuation: '## Average is not peak\n\nAverages help compare scale, but they do not reveal burst capacity or tail latency. Apply a stated peak-to-average assumption for a first estimate, then use measured traffic to validate it. Make clear whether the peak factor applies to user requests or downstream model calls; one request can trigger multiple internal operations.\n\nFor inference, also estimate prompt and output token rates, concurrency, and the target latency. Capacity tests should use representative input lengths and request mix. Use the estimate to decide what to measure next, not to claim exact hardware requirements.',
   secondCheck: {
     prompt: 'Why is average request rate not enough to size a production system?',
-    options: ['Bursts and variable request duration can create higher peak concurrency', 'Average rate already equals peak by definition', 'It includes all possible retries', 'It proves the model fits in memory'],
+    options: ['Bursts and variable request duration can create higher peak concurrency', 'Average request rate is the peak rate by definition', 'Daily averages already include every retry at peak', 'A request rate proves the model fits in accelerator memory'],
     correctIndex: 0,
     explanation: 'Production demand varies over time, and requests can hold resources for different durations.',
   },
@@ -50,8 +50,8 @@ export const lesson = createShortLesson({
   },
   review: [
     { prompt: 'What is the average rate for 100,000 requests per day?', options: ['About 1.16 requests per second', 'About 11.6 requests per second', 'About 100 requests per second', 'About 1,160 requests per second'], correctIndex: 0, explanation: 'Divide 100,000 by 86,400 seconds per day to get approximately 1.16 requests per second.' },
-    { prompt: 'What is Little’s Law in this context?', options: ['Average in-flight work = throughput × average time', 'Peak work = model size × token price', 'Latency = storage ÷ users', 'Throughput = average time × retries'], correctIndex: 0, explanation: 'The relationship estimates average work in a stable system when boundaries are consistent.' },
-    { prompt: 'Does average in-flight work equal peak concurrency?', options: ['No; bursts and request variation can make peaks higher', 'Yes, by definition', 'Only for GPU workloads', 'Only when output length is zero'], correctIndex: 0, explanation: 'Averages do not represent every peak or tail behavior.' },
-    { prompt: 'Why state assumptions?', options: ['They let others understand and adjust the estimate', 'They make it exact', 'They replace load tests', 'They guarantee capacity'], correctIndex: 0, explanation: 'Transparent assumptions make an estimate discussable and testable.' },
+    { prompt: 'What is Little’s Law in this context?', options: ['Average work = throughput × average time', 'Peak work = model size × token price', 'Latency = stored volume ÷ active users', 'Throughput = average time × retry count'], correctIndex: 0, explanation: 'The relationship estimates average work in a stable system when boundaries are consistent.' },
+    { prompt: 'Does average in-flight work equal peak concurrency?', options: ['No; bursts and request variation can make peaks higher', 'Yes; the average rate represents every peak', 'Only when all requests use the same GPU', 'Only when requests generate no output tokens'], correctIndex: 0, explanation: 'Averages do not represent every peak or tail behavior.' },
+    { prompt: 'Why state assumptions?', options: ['They make estimates clear and revisable', 'They make an estimate exact without measurements', 'They replace load tests on the target workload', 'They guarantee that planned capacity is sufficient'], correctIndex: 0, explanation: 'Transparent assumptions make an estimate discussable and testable.' },
   ],
 })

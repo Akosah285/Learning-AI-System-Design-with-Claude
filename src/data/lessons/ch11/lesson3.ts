@@ -21,14 +21,14 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'Why should inline completion and repository Q&A have separate latency expectations?',
-    options: ['They serve different user interactions and can use different context and computation', 'They always run on different hardware', 'Q&A never uses repository context', 'Completion requires a full interview'],
+    options: ['They serve different user interactions and can use different context and computation', 'They must use separate hardware even when latency needs match', 'Repository Q&A does not use workspace context or retrieval', 'Inline completion requires a full repository question and answer'],
     correctIndex: 0,
     explanation: 'Inline suggestions are latency-sensitive; broader questions may justify more retrieval or reasoning time.',
   },
   continuation: '## Protect code and developer control\n\nRepository context can contain secrets, proprietary code, or untrusted instructions in comments and files. Apply workspace and organization policies before selecting context, minimize what is sent, and treat retrieved code as data rather than privileged instructions. Tool access should be narrow and auditable.\n\nFor edits, show the proposed diff and let the developer review or revert it. For generated code, evaluate correctness, relevance, and security on representative tasks; monitor acceptance and failure signals without collecting more source content than necessary. Measure suggestion latency separately from longer agentic tasks.',
   secondCheck: {
     prompt: 'An assistant proposes a repository edit. What is a safer user experience?',
-    options: ['Show the change for review and require confirmation before consequential actions', 'Apply every edit invisibly', 'Run arbitrary shell commands by default', 'Hide the source context'],
+    options: ['Show the change for review and require confirmation before consequential actions', 'Apply the proposed edit automatically when model confidence is high', 'Run related repository commands without user review', 'Hide the diff and source context to reduce interaction time'],
     correctIndex: 0,
     explanation: 'Developer review and explicit confirmation preserve control over changes and side effects.',
   },
@@ -52,9 +52,9 @@ export const lesson = createShortLesson({
     ],
   },
   review: [
-    { prompt: 'Why distinguish completion from repository Q&A?', options: ['Their context needs and latency expectations differ', 'They use identical requests in every product', 'Completion always requires full-repository indexing', 'Q&A cannot use retrieval'], correctIndex: 0, explanation: 'Different workflows may need different model, context, and response strategies.' },
-    { prompt: 'How should repository context be selected?', options: ['Use relevant, authorized files and minimize unnecessary content', 'Send every file by default', 'Ignore workspace permissions', 'Include secrets to improve answers'], correctIndex: 0, explanation: 'Context selection should respect privacy and access boundaries.' },
-    { prompt: 'What should happen before a tool applies an edit?', options: ['Validate the action and present a reviewable change with appropriate confirmation', 'Assume every suggestion is safe', 'Hide the diff', 'Disable auditability'], correctIndex: 0, explanation: 'Review and validation preserve developer control and help limit unintended changes.' },
-    { prompt: 'What does evaluation need to measure?', options: ['Task correctness, relevance, latency, and useful developer outcomes', 'Only the number of generated lines', 'Only model size', 'Only editor theme preference'], correctIndex: 0, explanation: 'Code-assistant evaluation should reflect both software task quality and the interactive workflow.' },
+    { prompt: 'Why distinguish completion from repository Q&A?', options: ['Their context needs and latency expectations differ', 'The two workflows must use separate hardware in every deployment', 'Inline completion always needs a full-repository index', 'Repository questions cannot benefit from retrieval'], correctIndex: 0, explanation: 'Different workflows may need different model, context, and response strategies.' },
+    { prompt: 'How should repository context be selected?', options: ['Use relevant, authorized files and minimize unnecessary content', 'Send the full repository to avoid choosing relevant files', 'Use matching files even when workspace permissions deny access', 'Include credentials so the model can interpret project configuration'], correctIndex: 0, explanation: 'Context selection should respect privacy and access boundaries.' },
+    { prompt: 'What should happen before a tool applies an edit?', options: ['Validate the action and present a reviewable change with appropriate confirmation', 'Trust the model’s assessment that the proposed patch is safe', 'Apply the edit without displaying a diff to the developer', 'Skip the audit trail when a developer confirms the change'], correctIndex: 0, explanation: 'Review and validation preserve developer control and help limit unintended changes.' },
+    { prompt: 'What does evaluation need to measure?', options: ['Correctness, relevance, latency, and developer outcomes', 'Generated line count without checking whether the code works', 'Model size and benchmark rank without editor workflow measures', 'Editor appearance and response length without task results'], correctIndex: 0, explanation: 'Code-assistant evaluation should reflect both software task quality and the interactive workflow.' },
   ],
 })
