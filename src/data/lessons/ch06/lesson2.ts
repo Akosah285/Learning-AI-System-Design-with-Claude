@@ -39,4 +39,10 @@ export const lesson = createShortLesson({
     { prompt: 'What can duplicates across train and evaluation cause?', options: ['An overly optimistic evaluation estimate', 'A reliable guarantee of better generalization', 'Automatic compliance with privacy requirements', 'Lower storage use without any evaluation trade-off'], correctIndex: 0, explanation: 'Leakage can make an evaluation set less independent of training.' },
     { prompt: 'How should sensitive data be handled?', options: ['Minimize it and apply approved access and retention controls', 'Include every available field in each training example', 'Copy raw sensitive text into logs for convenience', 'Reuse it across training runs without access review'], correctIndex: 0, explanation: 'Data minimization and controlled handling reduce unnecessary exposure.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'Duplicated examples or close variants that cross the training and evaluation split can make results look stronger than real-world performance. What is this problem called?',
+    acceptedAnswers: ['leakage', 'data leakage', 'train-test leakage', 'contamination', 'data contamination'],
+    explanation: 'When related examples appear on both sides of the split, the evaluation is no longer independent of training. Splitting by source or time and removing duplicates reduces the risk.',
+  },
 })

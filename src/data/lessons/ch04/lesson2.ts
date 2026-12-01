@@ -39,4 +39,14 @@ export const lesson = createShortLesson({
     { prompt: 'What does batching commonly improve?', options: ['Throughput or accelerator utilization, depending on workload', 'Answer correctness without any quality evaluation', 'Privacy enforcement for grouped user requests', 'Freshness of retrieved source documents'], correctIndex: 0, explanation: 'Batching can increase hardware utilization, but its effect on per-request latency should be measured.' },
     { prompt: 'Why test tail latency?', options: ['Averages can hide slow experiences for a subset of requests', 'Tail latency always matches the median request time', 'It measures model quality on training examples', 'It makes error tracking unnecessary'], correctIndex: 0, explanation: 'Percentile measurements show whether slower requests meet the service target.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each source of delay to the lever the lesson suggests when it dominates.',
+    pairs: [
+      { left: 'Long prompt', right: 'Trim it or retrieve less context' },
+      { left: 'Token-by-token decode', right: 'Test output limits or a different model' },
+      { left: 'Downstream tool', right: 'Improve that integration, not the model kernel' },
+    ],
+    explanation: 'The lesson says to measure each stage first and pull the lever that targets the stage causing the delay. A faster model kernel does not help a request that spends most of its time waiting on a tool.',
+  },
 })

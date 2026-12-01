@@ -56,4 +56,15 @@ export const lesson = createShortLesson({
     { prompt: 'How does bandwidth differ from storage?', options: ['Bandwidth is a transfer rate; storage is retained volume', 'Both describe a quantity retained over the same period', 'Storage is always expressed as a rate per second', 'Bandwidth measures the number of days data is retained'], correctIndex: 0, explanation: 'Keep units and time boundaries distinct when estimating.' },
     { prompt: 'Why estimate peaks separately?', options: ['Traffic may arrive unevenly, exceeding the daily average rate', 'Daily averages already show the highest possible burst', 'Peak rates can be derived without workload measurements', 'Peak demand is identical to average demand by definition'], correctIndex: 0, explanation: 'Bursts can require more network or service capacity than average volume implies.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each storage and network term to what it describes.',
+    pairs: [
+      { left: 'Storage', right: 'Amount of data retained at a point in time' },
+      { left: 'Bandwidth', right: 'Rate at which data is transferred' },
+      { left: 'Retention window', right: 'How many days of daily growth are kept' },
+      { left: 'Replicas', right: 'Extra copies added on top of raw retained data' },
+    ],
+    explanation: 'Storage is a retained volume and bandwidth is a transfer rate, so keep their units distinct. Retained storage grows with the retention window, and replicas add overhead beyond the raw estimate.',
+  },
 })

@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -146,6 +147,17 @@ export const lesson: LessonData = {
         explanation: 'Component scores help localize issues, while end-to-end evaluation checks whether the complete product meets the user need.',
         points: 10,
       },
+      createRecallQuestion('ch01l06', {
+        type: 'drag_match',
+        prompt: 'Match each task to the output the lesson gives for it.',
+        pairs: [
+          { left: 'Classify or route', right: 'An intent or destination for the request' },
+          { left: 'Retrieve candidates', right: 'A set of passages from permitted documents' },
+          { left: 'Rank evidence', right: 'Ordered passages, most useful near the top' },
+          { left: 'Generate and validate', right: 'An answer with sources, or a safe fallback' },
+        ],
+        explanation: 'Each stage has its own input and output: routing yields an intent or destination, retrieval yields candidate passages, ranking orders them, and generation returns a sourced answer or a safe fallback.',
+      }),
     ],
     passingScore: 70,
   },

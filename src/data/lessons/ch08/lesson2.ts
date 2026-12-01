@@ -39,4 +39,10 @@ export const lesson = createShortLesson({
     { prompt: 'What is a safe response to ambiguous visual evidence?', options: ['Ask for clarification or use a defined fallback', 'Fill in the most likely detail without evidence', 'Treat a confident response as certain', 'Remove user review from the decision path'], correctIndex: 0, explanation: 'Uncertainty should lead to clarification or review when the product decision depends on it.' },
     { prompt: 'How should visual quality be measured?', options: ['Against the intended task on representative images', 'By fluent wording without checking image decisions', 'By parameter count without task outcomes', 'By upload time without testing model behavior'], correctIndex: 0, explanation: 'The metric should match the visual behavior users rely on.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'When an uploaded image is unclear or the decision has significant consequences, the lesson says to ask for clarification or route the case to ____.',
+    acceptedAnswers: ['human review', 'a human', 'human assistance', 'human handoff', 'manual review'],
+    explanation: 'A vision-language model can describe an image convincingly and still miss a relevant detail. Clarification and human review are the defined fallbacks when visual evidence is insufficient.',
+  },
 })

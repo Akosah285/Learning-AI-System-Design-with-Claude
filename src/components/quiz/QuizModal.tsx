@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Modal } from '../ui/Modal'
 import { Button } from '../ui/Button'
@@ -6,41 +6,40 @@ import { Icon } from '../ui/Icon'
 import { MultipleChoiceQ } from './MultipleChoiceQ'
 import { FillBlankQ } from './FillBlankQ'
 import { DragMatchQ } from './DragMatchQ'
-import type { EndOfLessonQuiz, QuizQuestion } from '../../types/lesson'
+import { AnswerFeedback } from './AnswerFeedback'
+import { Confetti, ScoreRing } from './Celebration'
+import type { EndOfLessonQuiz } from '../../types/lesson'
 import type { QuizAttempt } from '../../types/progress'
+import { scoreQuestion, serializeAnswer } from '../../utils/quizScoring'
+import { motionTokens, springs } from '../../utils/motionTokens'
 
 interface Props {
   quiz: EndOfLessonQuiz
   open: boolean
   onClose: () => void
   onComplete: (attempt: QuizAttempt) => void
+  /** Called once per submission with the IDs of every question answered wrongly or left blank. */
+  onSubmitted?: (missedQuestionIds: string[]) => void
   completionFocusId: string
 }
 
-function scoreQuestion(q: QuizQuestion, answer: unknown): boolean {
-  if (answer === undefined || answer === null) return false
-  switch (q.type) {
-    case 'multiple_choice':
-      return answer === q.correctIndex
-    case 'fill_blank':
-      return q.acceptedAnswers.some(a =>
-        q.caseSensitive ? a === String(answer).trim() : a.toLowerCase() === String(answer).trim().toLowerCase()
-      )
-    case 'drag_match': {
-      if (typeof answer !== 'object') return false
-      const m = answer as Record<string, string>
-      return q.pairs.every(p => m[p.left] === p.right)
-    }
-    default:
-      return false
-  }
+const RESULTS_DELAY_MS = 1500
+
+const breakdownList = {
+  hidden: {},
+  visible: { transition: { staggerChildren: motionTokens.listStagger, delayChildren: motionTokens.duration.normal } },
+}
+const breakdownRow = {
+  hidden: { opacity: 0, y: motionTokens.distance.sm },
+  visible: { opacity: 1, y: 0, transition: springs.gentle },
 }
 
-export function QuizModal({ quiz, open, onClose, onComplete, completionFocusId }: Props) {
+export function QuizModal({ quiz, open, onClose, onComplete, onSubmitted, completionFocusId }: Props) {
   const [currentQ, setCurrentQ] = useState(0)
   const [answers, setAnswers] = useState<Record<number, unknown>>({})
   const [submitted, setSubmitted] = useState(false)
   const [showResults, setShowResults] = useState(false)
+  const resultsRef = useRef<HTMLElement>(null)
 
   const q = quiz.questions[currentQ]
   const total = quiz.questions.length
@@ -49,15 +48,28 @@ export function QuizModal({ quiz, open, onClose, onComplete, completionFocusId }
     setAnswers(prev => ({ ...prev, [currentQ]: val }))
   }, [currentQ])
 
+  useEffect(() => {
+    if (!submitted || showResults) return
+    const timer = window.setTimeout(() => setShowResults(true), RESULTS_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [submitted, showResults])
+
+  useEffect(() => {
+    if (showResults) resultsRef.current?.focus({ preventScroll: true })
+  }, [showResults])
+
+  const results = quiz.questions.map((question, index) => scoreQuestion(question, answers[index]))
+  const missedCount = results.filter(correct => !correct).length
+
   const handleSubmitAll = () => {
     setSubmitted(true)
-    setTimeout(() => setShowResults(true), 1500)
+    onSubmitted?.(quiz.questions.filter((_, index) => !results[index]).map(question => question.id))
   }
 
+  const reset = () => { setCurrentQ(0); setAnswers({}); setSubmitted(false); setShowResults(false) }
+
   const totalPoints = quiz.questions.reduce((s, q) => s + q.points, 0)
-  const earnedPoints = quiz.questions.reduce((s, q, i) => {
-    return s + (scoreQuestion(q, answers[i]) ? q.points : 0)
-  }, 0)
+  const earnedPoints = quiz.questions.reduce((s, q, i) => s + (results[i] ? q.points : 0), 0)
   const scorePercent = Math.round((earnedPoints / totalPoints) * 100)
   const passed = scorePercent >= quiz.passingScore
 
@@ -67,11 +79,11 @@ export function QuizModal({ quiz, open, onClose, onComplete, completionFocusId }
       score: scorePercent,
       passed,
       answers: Object.fromEntries(
-        Object.entries(answers).map(([k, v]) => [quiz.questions[parseInt(k)]?.id ?? k, String(v)])
+        Object.entries(answers).map(([k, v]) => [quiz.questions[parseInt(k)]?.id ?? k, serializeAnswer(v)])
       ),
     }
     onComplete(attempt)
-    setCurrentQ(0); setAnswers({}); setSubmitted(false); setShowResults(false)
+    reset()
   }
 
   return (
@@ -88,8 +100,8 @@ export function QuizModal({ quiz, open, onClose, onComplete, completionFocusId }
           {quiz.questions.map((_, i) => (
             <div key={i} style={{
               flex: 1, height: '4px', borderRadius: '2px',
-              background: i === currentQ ? 'var(--blue)'
-                : submitted && scoreQuestion(quiz.questions[i], answers[i]) ? 'var(--green)'
+              background: i === currentQ && !showResults ? 'var(--blue)'
+                : submitted && results[i] ? 'var(--green)'
                 : submitted ? 'var(--red)'
                 : answers[i] !== undefined ? 'var(--purple)' : 'var(--border)',
               transition: 'background 0.3s',
@@ -106,7 +118,7 @@ export function QuizModal({ quiz, open, onClose, onComplete, completionFocusId }
 
             <AnimatePresence mode="wait">
               <motion.div key={currentQ} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.15 }}>
+                exit={{ opacity: 0, x: -20 }} transition={{ duration: motionTokens.duration.fast }}>
                 {q?.type === 'multiple_choice' && (
                   <MultipleChoiceQ question={q} selected={answers[currentQ] as number | null ?? null} submitted={submitted} onSelect={setAnswer} />
                 )}
@@ -117,19 +129,7 @@ export function QuizModal({ quiz, open, onClose, onComplete, completionFocusId }
                   <DragMatchQ question={q} matches={(answers[currentQ] as Record<string, string>) ?? {}} submitted={submitted} onMatch={setAnswer} />
                 )}
 
-                {submitted && q && (
-                  <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} style={{
-                    marginTop: '1rem', padding: '0.75rem',
-                    background: scoreQuestion(q, answers[currentQ]) ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-                    border: `1px solid ${scoreQuestion(q, answers[currentQ]) ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`,
-                    borderRadius: '8px',
-                  }}>
-                    <p style={{ fontSize: '0.82rem', fontWeight: 600, color: scoreQuestion(q, answers[currentQ]) ? 'var(--green)' : 'var(--red)', marginBottom: '0.3rem' }}>
-                      {scoreQuestion(q, answers[currentQ]) ? '\u2713 Correct' : '\u2717 Incorrect'}
-                    </p>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--muted)', lineHeight: 1.6 }}>{q.explanation}</p>
-                  </motion.div>
-                )}
+                {submitted && q && <AnswerFeedback correct={results[currentQ]} explanation={q.explanation} />}
               </motion.div>
             </AnimatePresence>
 
@@ -143,35 +143,38 @@ export function QuizModal({ quiz, open, onClose, onComplete, completionFocusId }
             </div>
           </>
         ) : (
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} style={{ textAlign: 'center', padding: '1rem 0' }}>
-            <div className="wb-result-icon"><Icon name={passed ? 'check' : 'book'} /></div>
-            <h3 style={{ fontSize: '2.5rem', fontWeight: 500, marginBottom: '0.5rem' }}>{scorePercent}%</h3>
-            <p style={{ fontSize: '0.9rem', color: 'var(--muted)', marginBottom: '0.5rem' }}>{earnedPoints} / {totalPoints} points</p>
-            <p style={{ fontSize: '0.9rem', fontWeight: 600, color: passed ? 'var(--green)' : 'var(--amber)', marginBottom: '1.5rem' }}>
+          <motion.section ref={resultsRef} tabIndex={-1} aria-label="Quiz results" className="wb-quiz-results"
+            initial={{ opacity: 0, y: motionTokens.distance.sm }} animate={{ opacity: 1, y: 0 }} transition={springs.gentle}>
+            {passed && <Confetti />}
+            <ScoreRing percent={scorePercent} passed={passed} />
+            <p className="wb-quiz-points">{earnedPoints} / {totalPoints} points</p>
+            <p className={`wb-quiz-verdict ${passed ? 'is-passed' : 'is-short'}`}>
               {passed ? 'Quiz passed' : `You need ${quiz.passingScore}% to pass. Review the lesson and try again.`}
             </p>
+            {missedCount > 0 && (
+              <p className="wb-quiz-review-note">
+                {missedCount === 1
+                  ? '1 missed question comes back for review tomorrow.'
+                  : `${missedCount} missed questions come back for review tomorrow.`}
+              </p>
+            )}
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginBottom: '1.5rem', textAlign: 'left' }}>
-              {quiz.questions.map((qq, i) => {
-                const correct = scoreQuestion(qq, answers[i])
-                return (
-                  <div key={i} style={{
-                    display: 'flex', alignItems: 'center', gap: '0.5rem',
-                    padding: '0.4rem 0.6rem', borderRadius: '6px', background: 'var(--surface-2)',
-                  }}>
-                    <span style={{ color: correct ? 'var(--green)' : 'var(--red)', fontWeight: 700, fontSize: '0.8rem' }}>{correct ? '\u2713' : '\u2717'}</span>
-                    <span style={{ flex: 1, fontSize: '0.8rem', color: 'var(--text)' }}>Q{i + 1}: {qq.prompt.slice(0, 60)}{qq.prompt.length > 60 ? '...' : ''}</span>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>{correct ? qq.points : 0}/{qq.points}</span>
-                  </div>
-                )
-              })}
-            </div>
+            <motion.ol className="wb-quiz-breakdown" variants={breakdownList} initial="hidden" animate="visible">
+              {quiz.questions.map((qq, i) => (
+                <motion.li key={qq.id} variants={breakdownRow} className={results[i] ? 'is-correct' : 'is-missed'}>
+                  <span className="wb-quiz-breakdown-mark" aria-hidden="true">{results[i] ? '\u2713' : '\u2717'}</span>
+                  <span className="wb-sr-only">{results[i] ? 'Correct: ' : 'Missed: '}</span>
+                  <span className="wb-quiz-breakdown-prompt">Q{i + 1}: {qq.prompt.slice(0, 60)}{qq.prompt.length > 60 ? '...' : ''}</span>
+                  <span className="wb-quiz-breakdown-points">{results[i] ? qq.points : 0}/{qq.points}</span>
+                </motion.li>
+              ))}
+            </motion.ol>
 
-            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center' }}>
-              {!passed && <Button variant="secondary" onClick={() => { setCurrentQ(0); setAnswers({}); setSubmitted(false); setShowResults(false) }}>Retry quiz</Button>}
-              <Button onClick={handleFinish}>{passed ? 'Continue' : 'Close'}</Button>
+            <div className="wb-quiz-actions">
+              {!passed && <Button onClick={reset}>Retry quiz</Button>}
+              <Button variant={passed ? 'primary' : 'secondary'} onClick={handleFinish}>{passed ? 'Continue' : 'Close'}</Button>
             </div>
-          </motion.div>
+          </motion.section>
         )}
       </div>
     </Modal>

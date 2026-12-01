@@ -57,4 +57,10 @@ export const lesson = createShortLesson({
     { prompt: 'What should happen before a tool applies an edit?', options: ['Validate the action and present a reviewable change with appropriate confirmation', 'Trust the model’s assessment that the proposed patch is safe', 'Apply the edit without displaying a diff to the developer', 'Skip the audit trail when a developer confirms the change'], correctIndex: 0, explanation: 'Review and validation preserve developer control and help limit unintended changes.' },
     { prompt: 'What does evaluation need to measure?', options: ['Correctness, relevance, latency, and developer outcomes', 'Generated line count without checking whether the code works', 'Model size and benchmark rank without editor workflow measures', 'Editor appearance and response length without task results'], correctIndex: 0, explanation: 'Code-assistant evaluation should reflect both software task quality and the interactive workflow.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'Name the one-word artifact a code assistant should show for a proposed repository edit, so the developer can review or revert it before confirming.',
+    acceptedAnswers: ['diff', 'diffs', 'proposed diff', 'reviewable diff', 'patch'],
+    explanation: 'Showing the proposed diff keeps the boundary between suggestion and action visible. The developer stays in control because consequential edits need review and confirmation.',
+  },
 })

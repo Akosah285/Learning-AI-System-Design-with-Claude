@@ -39,4 +39,15 @@ export const lesson = createShortLesson({
     { prompt: 'What is a benefit of narrow tool schemas?', options: ['They limit and clarify the arguments an action accepts', 'They ensure the model always selects the intended action', 'They replace permission checks when arguments are valid', 'They make each action available to every signed-in user'], correctIndex: 0, explanation: 'Schemas support validation but do not replace authorization or product rules.' },
     { prompt: 'How should tool errors be handled?', options: ['Return an explicit result and use a defined retry, fallback, or user handoff', 'Return a success-shaped response so the model can continue', 'Suppress the error details from logs and monitoring', 'Retry every failed request until it eventually succeeds'], correctIndex: 0, explanation: 'Explicit errors let the workflow recover without reporting a false success.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each tool-design safeguard to the risk or job it handles.',
+    pairs: [
+      { left: 'Idempotency', right: 'Stops retries from repeating the same side effect' },
+      { left: 'Input schema', right: 'Limits and clarifies the arguments a tool accepts' },
+      { left: 'Confirmation', right: 'Approval obtained before a consequential action runs' },
+      { left: 'Timeouts', right: 'Bound how long a call to an external service waits' },
+    ],
+    explanation: 'The model only proposes a call, so the application must make execution safe. These safeguards limit arguments, gate sensitive actions, and keep retries and slow services from causing harm.',
+  },
 })

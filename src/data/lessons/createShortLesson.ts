@@ -1,4 +1,4 @@
-import type { FigureId, LessonBlock, LessonData, LessonMeta, StepThroughBlock } from '../../types'
+import type { FigureId, LessonBlock, LessonData, LessonMeta, QuizQuestion, StepThroughBlock } from '../../types'
 
 type OptionIndex = 0 | 1 | 2 | 3
 
@@ -7,6 +7,18 @@ interface CheckPrompt {
   options: [string, string, string, string]
   correctIndex: OptionIndex
   explanation: string
+}
+
+/** A recall question asks learners to produce or pair terms instead of recognising them. */
+export type RecallPrompt =
+  | { type: 'fill_blank'; prompt: string; acceptedAnswers: string[]; explanation: string }
+  | { type: 'drag_match'; prompt: string; pairs: Array<{ left: string; right: string }>; explanation: string }
+
+export function createRecallQuestion(lessonId: string, recall: RecallPrompt): QuizQuestion {
+  const id = `${lessonId}-q5`
+  return recall.type === 'fill_blank'
+    ? { id, ...recall, caseSensitive: false, points: 10 }
+    : { id, ...recall, points: 10 }
 }
 
 interface ShortLessonConfig {
@@ -20,11 +32,12 @@ interface ShortLessonConfig {
   secondCheck: CheckPrompt
   hint: { summary: string; content: string }
   review: [CheckPrompt, CheckPrompt, CheckPrompt, CheckPrompt]
+  recall: RecallPrompt
   extraBlock?: LessonBlock
 }
 
 export function createShortLesson(config: ShortLessonConfig): LessonData {
-  const { meta, intro, stepsTitle, stepsFigure, steps, firstCheck, continuation, secondCheck, hint, review, extraBlock } = config
+  const { meta, intro, stepsTitle, stepsFigure, steps, firstCheck, continuation, secondCheck, hint, review, recall, extraBlock } = config
   const createInlineQuiz = (check: CheckPrompt, number: 1 | 2): LessonBlock => ({
     type: 'inline_quiz',
     id: `${meta.id}-check-${number}`,
@@ -54,15 +67,18 @@ export function createShortLesson(config: ShortLessonConfig): LessonData {
     quiz: {
       id: `${meta.id}-quiz`,
       lessonId: meta.id,
-      questions: review.map((question, index) => ({
-        id: `${meta.id}-q${index + 1}`,
-        type: 'multiple_choice',
-        prompt: question.prompt,
-        options: question.options,
-        correctIndex: question.correctIndex,
-        explanation: question.explanation,
-        points: 10,
-      })),
+      questions: [
+        ...review.map((question, index): QuizQuestion => ({
+          id: `${meta.id}-q${index + 1}`,
+          type: 'multiple_choice',
+          prompt: question.prompt,
+          options: question.options,
+          correctIndex: question.correctIndex,
+          explanation: question.explanation,
+          points: 10,
+        })),
+        createRecallQuestion(meta.id, recall),
+      ],
       passingScore: 70,
     },
   }

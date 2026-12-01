@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -146,6 +147,12 @@ export const lesson: LessonData = {
         explanation: 'A model can faithfully use a stale source. Source freshness and correctness are separate from whether an answer is grounded in the retrieved text.',
         points: 10,
       },
+      createRecallQuestion('ch03l03', {
+        type: 'fill_blank',
+        prompt: 'Which retrieval metric asks how many of the first k results are relevant, as opposed to how many labeled relevant passages were found?',
+        acceptedAnswers: ['precision@k', 'precision at k', 'precision @ k', 'precision'],
+        explanation: 'Precision@k looks at the k returned results and asks how many are relevant, while recall@k asks how many labeled relevant passages appear in those first k results.',
+      }),
     ],
     passingScore: 70,
   },

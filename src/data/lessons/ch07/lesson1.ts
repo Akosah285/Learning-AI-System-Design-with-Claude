@@ -40,4 +40,10 @@ export const lesson = createShortLesson({
     { prompt: 'What should bound an agent?', options: ['Allowed actions, step or time limits, and a stop condition', 'A longer prompt without action or time limits', 'Open-ended access to every available tool', 'A detailed persona without execution limits'], correctIndex: 0, explanation: 'Explicit boundaries help control cost, behavior, and failure handling.' },
     { prompt: 'What should an evaluation compare?', options: ['Success, cost, latency, and failures against a simpler baseline', 'Success only, ignoring baseline cost and latency', 'The single best agent trace against an average baseline run', 'Agent names and model-call counts without task outcomes'], correctIndex: 0, explanation: 'The added flexibility should justify its operational trade-offs.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'When every request follows the same steps, the lesson recommends starting with this kind of workflow instead of an agent loop. Name it.',
+    acceptedAnswers: ['deterministic workflow', 'fixed workflow', 'deterministic', 'fixed'],
+    explanation: 'A deterministic workflow is easier to test and operate when the task has a known sequence. Add a loop only when intermediate observations change the next useful action.',
+  },
 })

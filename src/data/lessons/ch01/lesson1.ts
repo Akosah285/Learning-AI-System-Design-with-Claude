@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -147,6 +148,12 @@ export const lesson: LessonData = {
         explanation: 'The output process affects latency and capacity planning; measure the actual model and workload.',
         points: 10,
       },
+      createRecallQuestion('ch01l01', {
+        type: 'fill_blank',
+        prompt: 'Which family of generative models iteratively refines noise into an image or other output?',
+        acceptedAnswers: ['diffusion models', 'diffusion', 'diffusion model'],
+        explanation: 'The lesson lists diffusion models as the family that iteratively refines noise into an output, while autoregressive language models generate text one token at a time.',
+      }),
     ],
     passingScore: 70,
   },

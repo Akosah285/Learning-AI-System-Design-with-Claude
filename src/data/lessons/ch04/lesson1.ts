@@ -39,4 +39,15 @@ export const lesson = createShortLesson({
     { prompt: 'Why measure prompt and output lengths?', options: ['They affect compute, memory, and request time', 'They determine which users may access the service', 'They replace capacity tests under realistic traffic', 'They make requests use the same amount of compute'], correctIndex: 0, explanation: 'Input and generated token counts influence inference resource use and latency.' },
     { prompt: 'What is a useful serving baseline?', options: ['Latency, throughput, token use, and error behavior under representative traffic', 'Model size and benchmark score without serving measurements', 'One successful request at a quiet time of day', 'Training accuracy measured without production traffic'], correctIndex: 0, explanation: 'A workload-aware baseline supports realistic capacity and user-experience decisions.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each stage of a serving request to what happens during it.',
+    pairs: [
+      { left: 'Accept the request', right: 'Authenticate the caller and apply size or time limits' },
+      { left: 'Choose an endpoint', right: 'Route to a hosted API or an internal model service' },
+      { left: 'Run inference', right: 'Tokenize input, schedule model work, generate output' },
+      { left: 'Return safely', right: 'Stream the response, record metrics, handle errors' },
+    ],
+    explanation: 'These four stages sit between an application request and a model response. Tracking them separately shows where users wait and where failures need handling.',
+  },
 })

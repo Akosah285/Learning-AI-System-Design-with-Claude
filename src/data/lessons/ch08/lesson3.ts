@@ -39,4 +39,15 @@ export const lesson = createShortLesson({
     { prompt: 'Why use timestamps or speaker boundaries?', options: ['They preserve alignment useful for review and navigation', 'They certify that the recognized words are correct', 'They make task-specific evaluation unnecessary', 'They reduce the amount of source media stored'], correctIndex: 0, explanation: 'Alignment metadata makes it easier to locate and inspect source moments.' },
     { prompt: 'How should long media work be handled?', options: ['Use bounded processing with explicit progress and partial-failure behavior', 'Keep the request open without a timeout until processing ends', 'Hide job state until all media processing succeeds', 'Retry every failed stage indefinitely'], correctIndex: 0, explanation: 'Long-running tasks need visible status, bounded work, and clear recovery behavior.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each media-processing choice to its effect on the result.',
+    pairs: [
+      { left: 'Timestamps', right: 'Link text back to the relevant moment in the media' },
+      { left: 'Sparse sampling', right: 'Saves work but can miss brief visual events' },
+      { left: 'Transcript', right: 'Captures recognized speech, not background sounds' },
+      { left: 'Overlap', right: 'Preserves continuity between bounded chunks' },
+    ],
+    explanation: 'Each representation keeps some context and drops other context. Choose the simplest one that captures what the task needs, then evaluate it on varied recordings.',
+  },
 })

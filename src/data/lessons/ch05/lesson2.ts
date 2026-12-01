@@ -39,4 +39,15 @@ export const lesson = createShortLesson({
     { prompt: 'What is a risk of relying only on an aggregate score?', options: ['High-impact failures can be hidden by good average results', 'The score identifies every individual failure automatically', 'The score verifies user access to source records', 'A passing average proves the prompt is safe'], correctIndex: 0, explanation: 'Review examples and slices as well as an overall score.' },
     { prompt: 'What does gradual release provide?', options: ['A way to observe impact and limit exposure before broad rollout', 'A guarantee that the release will produce no errors', 'A way to skip rollback after a regression appears', 'A substitute for evaluation before deployment'], correctIndex: 0, explanation: 'Staged rollout can limit impact and surface behavior changes before full deployment.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each prompt-release practice to the purpose the lesson gives it.',
+    pairs: [
+      { left: 'Known-good version', right: 'Kept ready so a harmful change can be rolled back' },
+      { left: 'Evaluation set', right: 'Same examples run against both prompt candidates' },
+      { left: 'Automated grading', right: 'Scores many outputs; calibrate it with human review' },
+      { left: 'A/B tests', right: 'Need defined outcome measures and stop conditions' },
+    ],
+    explanation: 'A prompt change is a behavior change. A known-good version, a shared evaluation set, calibrated grading, and A/B tests with clear exposure, outcome measures, and stop conditions make regressions visible and reversible.',
+  },
 })

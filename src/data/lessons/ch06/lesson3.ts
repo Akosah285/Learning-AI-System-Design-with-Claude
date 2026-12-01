@@ -39,4 +39,15 @@ export const lesson = createShortLesson({
     { prompt: 'Why calibrate an automated grader?', options: ['To understand whether its judgments align with human assessment', 'To remove human review from every high-risk decision', 'To guarantee the grader has no systematic bias', 'To increase the number of requests an API accepts'], correctIndex: 0, explanation: 'Automated grading can be useful but should be checked against human judgments and known limitations.' },
     { prompt: 'What should happen to important production failures?', options: ['Investigate them and add representative cases to future evaluation', 'Ignore them when the overall average score is high', 'Delete all related records before understanding the issue', 'Use the failures as training examples without reviewing them'], correctIndex: 0, explanation: 'Failures provide evidence for improving tests and system behavior, subject to privacy controls.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each evaluation element to its role in a model comparison.',
+    pairs: [
+      { left: 'Scoring rubric', right: 'Defines how each answer is judged for the task' },
+      { left: 'Acceptance criteria', right: 'Agreed before comparing so success is not redefined' },
+      { left: 'Stable set', right: 'Kept for regression checks on later changes' },
+      { left: 'Fresh examples', right: 'Reserved for an independent check after tuning' },
+    ],
+    explanation: 'A rubric and acceptance criteria fix how success is judged before results are seen. A stable set catches regressions, while fresh examples guard against tuning to the evaluation set.',
+  },
 })

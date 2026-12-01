@@ -40,4 +40,15 @@ export const lesson = createShortLesson({
     { prompt: 'Are delimiters a security boundary?', options: ['No; application controls and validation are still required', 'Yes; boundaries prevent all malicious text from influencing output', 'Yes; a clear prompt can replace access-control checks', 'Only when the model has a sufficiently large context window'], correctIndex: 0, explanation: 'Delimiters aid structure but do not prevent malicious content from influencing a model.' },
     { prompt: 'How should a prompt change be judged?', options: ['Run it against representative and edge-case evaluations', 'Choose the version with the most explicit instructions', 'Trust one successful output from a typical request', 'Remove old cases that no longer match the new prompt'], correctIndex: 0, explanation: 'A prompt change should be measured against the intended task and known failure cases.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each prompt-building step to what the lesson puts in it.',
+    pairs: [
+      { left: 'State the task', right: 'Describe the job in plain language' },
+      { left: 'Supply context', right: 'Only the needed passages, question, and audience' },
+      { left: 'Set boundaries', right: 'Admit missing evidence and avoid invented details' },
+      { left: 'Specify the output', right: 'A concise answer with a source the app can check' },
+    ],
+    explanation: 'Each step adds one part of a testable prompt: the job, only the context it needs, limits on unsupported answers, and an answer shape the application can validate.',
+  },
 })

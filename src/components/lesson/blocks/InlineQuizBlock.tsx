@@ -2,35 +2,42 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { InlineQuizBlock as InlineQuizBlockType } from '../../../types/lesson'
 import { Button } from '../../ui/Button'
+import { AnswerFeedback } from '../../quiz/AnswerFeedback'
+import { isAcceptedAnswer } from '../../../utils/quizScoring'
+import { motionTokens, shakeKeyframes } from '../../../utils/motionTokens'
 
 interface Props {
   block: InlineQuizBlockType
   lessonId: string
-  onAnswer?: (blockId: string, correct: boolean) => void
+  /** Returns the XP earned for this answer. */
+  onAnswer?: (blockId: string, questionId: string, correct: boolean) => number
 }
 
 export function InlineQuizBlock({ block, lessonId: _lessonId, onAnswer }: Props) {
   const [selected, setSelected] = useState<string>('')
   const [submitted, setSubmitted] = useState(false)
+  const [xpEarned, setXpEarned] = useState(0)
   const q = block.question
   const isCorrectAnswer = (input: string) =>
-    q.type === 'fill_blank'
-      ? input.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase()
-      : input === q.correctAnswer
+    q.type === 'fill_blank' ? isAcceptedAnswer([q.correctAnswer], false, input) : input === q.correctAnswer
   const correct = submitted && isCorrectAnswer(selected)
 
   const handleSubmit = () => {
     if (!selected) return
     setSubmitted(true)
-    onAnswer?.(block.id, isCorrectAnswer(selected))
+    setXpEarned(onAnswer?.(block.id, q.id, isCorrectAnswer(selected)) ?? 0)
   }
 
   return (
-    <section aria-label="Check your understanding" style={{
-      margin: '1.25rem 0', background: 'var(--surface-2)',
-      border: `1px solid ${submitted ? (correct ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)') : 'var(--border)'}`,
-      borderRadius: '12px', padding: '1.25rem', transition: 'border-color 0.3s',
-    }}>
+    <motion.section aria-label="Check your understanding"
+      className={`wb-inline-check${submitted ? (correct ? ' is-correct' : ' is-incorrect') : ''}`}
+      animate={{ x: submitted && !correct ? shakeKeyframes : 0 }}
+      transition={{ duration: motionTokens.duration.normal, ease: motionTokens.easing.linear }}
+      style={{
+        margin: '1.25rem 0', background: 'var(--surface-2)',
+        border: `1px solid ${submitted ? (correct ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)') : 'var(--border)'}`,
+        borderRadius: '12px', padding: '1.25rem', transition: 'border-color 0.3s',
+      }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
         <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--muted)' }}>
           Check your understanding
@@ -79,18 +86,10 @@ export function InlineQuizBlock({ block, lessonId: _lessonId, onAnswer }: Props)
 
       <AnimatePresence>
         {submitted && (
-          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} style={{
-            marginTop: '0.75rem', padding: '0.75rem', borderRadius: '8px',
-            background: correct ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-            border: `1px solid ${correct ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}`,
-          }}>
-            <p role="status" style={{ fontSize: '0.85rem', fontWeight: 500, color: correct ? 'var(--green)' : 'var(--red)', marginBottom: '0.4rem' }}>
-              {correct ? 'Correct' : 'Incorrect'}
-            </p>
-            <p style={{ fontSize: '0.85rem', color: 'var(--muted)', lineHeight: 1.6 }}>{q.explanation}</p>
-          </motion.div>
+          <AnswerFeedback key="feedback" correct={correct} explanation={q.explanation} xp={xpEarned}
+            notes={correct ? [] : ['This question comes back for review tomorrow.']} />
         )}
       </AnimatePresence>
-    </section>
+    </motion.section>
   )
 }

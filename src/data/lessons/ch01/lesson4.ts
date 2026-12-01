@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -146,6 +147,17 @@ export const lesson: LessonData = {
         explanation: 'Transparent assumptions and order-of-magnitude reasoning make an estimate discussable and correctable.',
         points: 10,
       },
+      createRecallQuestion('ch01l04', {
+        type: 'drag_match',
+        prompt: 'Match each interview move to an example of what it covers.',
+        pairs: [
+          { left: 'Clarify and scope', right: 'Data sources, constraints, and success metrics' },
+          { left: 'Sketch the system', right: 'Client, API, data stores, and the response path' },
+          { left: 'Deep-dive selectively', right: 'One issue such as grounding, latency, or privacy' },
+          { left: 'Close deliberately', right: 'Failure handling and what to validate next' },
+        ],
+        explanation: 'Each move has its own content: scoping covers data sources, constraints, and metrics; the sketch shows the core components; the deep dive picks one high-impact issue; and the close covers failure handling and next validation.',
+      }),
     ],
     passingScore: 70,
   },

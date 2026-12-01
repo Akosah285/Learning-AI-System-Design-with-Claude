@@ -5,6 +5,7 @@ import { Navbar } from './components/layout/Navbar'
 import { Sidebar } from './components/layout/Sidebar'
 import { Dashboard } from './pages/Dashboard'
 import { LessonView } from './pages/LessonView'
+import { ReviewSession } from './pages/ReviewSession'
 import { NotFound } from './pages/NotFound'
 import { useUIStore } from './store/uiStore'
 
@@ -67,6 +68,7 @@ export default function App() {
                     <Routes>
                       <Route path="/" element={<Dashboard />} />
                       <Route path="/lesson/:lessonId" element={<LessonView />} />
+                      <Route path="/review" element={<ReviewSession />} />
                       <Route path="*" element={<NotFound />} />
                     </Routes>
                   </main>

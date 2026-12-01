@@ -58,4 +58,10 @@ export const lesson = createShortLesson({
     { prompt: 'Why stream a generated response?', options: ['It can improve perceived responsiveness while generation continues', 'It guarantees that generated claims are correct', 'It removes the time needed to generate tokens', 'It prevents interruptions from causing partial responses'], correctIndex: 0, explanation: 'Streaming can show progress earlier but still needs clear handling of interrupted output.' },
     { prompt: 'What should a mock interview answer make explicit?', options: ['Assumptions, component choices, trade-offs, and failure handling', 'Vendor names without how they meet stated requirements', 'A precise capacity estimate without workload assumptions', 'A model choice without rationale or evaluation'], correctIndex: 0, explanation: 'Interviewers need to see reasoning and how the design meets requirements.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'Which two-word requirement means each customer organization’s identity must scope its configuration, conversation history, retrieval results, and tool access, not only its login?',
+    acceptedAnswers: ['tenant isolation', 'isolation', 'multi-tenant isolation', 'data isolation'],
+    explanation: 'In a multi-tenant chatbot, tenant identity and authorization must travel with every data access. Checking it only at login would let one tenant reach another tenant’s data later in the request path.',
+  },
 })

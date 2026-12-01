@@ -20,6 +20,7 @@ export function LessonView() {
   const markCompleted = useProgressStore(s => s.markLessonCompleted)
   const recordQuiz = useProgressStore(s => s.recordQuizAttempt)
   const recordInline = useProgressStore(s => s.recordInlineAnswer)
+  const recordMisses = useProgressStore(s => s.recordMisses)
   const setCurrentLesson = useProgressStore(s => s.setCurrentLesson)
   const [quizOpen, setQuizOpen] = useState(false)
   const [reachedBottom, setReachedBottom] = useState(false)
@@ -108,8 +109,10 @@ export function LessonView() {
       <div className="wb-lesson-body">
       {lesson.blocks.map(block => (
         <div key={`${lessonId}-${block.id}`} className={`wb-lesson-block wb-block-${block.type}`}>
-          <LessonBlock block={block} lessonId={lessonId ?? ''} onInlineAnswer={(blockId, correct) => {
-            if (lessonId) recordInline(lessonId, blockId, correct)
+          <LessonBlock block={block} lessonId={lessonId ?? ''} onInlineAnswer={(blockId, questionId, correct) => {
+            if (!lessonId) return 0
+            if (!correct) recordMisses(lessonId, [questionId])
+            return recordInline(lessonId, blockId, correct)
           }} />
         </div>
       ))}
@@ -130,7 +133,8 @@ export function LessonView() {
 
       {quizOpen && (
         <QuizModal quiz={lesson.quiz} open={quizOpen} completionFocusId={nextId ? 'next-lesson-action' : 'completion-title'}
-          onClose={() => setQuizOpen(false)} onComplete={handleQuizComplete} />
+          onClose={() => setQuizOpen(false)} onComplete={handleQuizComplete}
+          onSubmitted={missedIds => { if (lessonId) recordMisses(lessonId, missedIds) }} />
       )}
     </article>
   )

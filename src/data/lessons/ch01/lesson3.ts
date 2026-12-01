@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -146,6 +147,17 @@ export const lesson: LessonData = {
         explanation: 'Serving usage and infrastructure choices vary. Use measured or stated assumptions for the system being designed.',
         points: 10,
       },
+      createRecallQuestion('ch01l03', {
+        type: 'drag_match',
+        prompt: 'Match each concern to the response the lesson pairs with it.',
+        pairs: [
+          { left: 'Hallucination', right: 'Grounding and answer evaluation' },
+          { left: 'Privacy risks', right: 'Data minimization and careful retention' },
+          { left: 'Bias', right: 'Task-specific testing and escalation paths' },
+          { left: 'Legal and compliance obligations', right: 'Appropriate experts for each jurisdiction' },
+        ],
+        explanation: 'Different concerns need different responses, so one filter cannot cover them all. Legal and compliance obligations vary by deployment and jurisdiction, so the lesson says to involve the appropriate experts rather than rely on one global checklist.',
+      }),
     ],
     passingScore: 70,
   },

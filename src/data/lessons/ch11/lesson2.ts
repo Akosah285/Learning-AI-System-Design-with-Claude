@@ -57,4 +57,15 @@ export const lesson = createShortLesson({
     { prompt: 'What does a citation prove?', options: ['It identifies evidence to inspect but does not guarantee the answer follows it', 'It guarantees the answer accurately reflects its source', 'It proves retrieval found every relevant source document', 'It updates model weights with the cited passage'], correctIndex: 0, explanation: 'Citations support traceability; evaluate the answer against the cited source.' },
     { prompt: 'What should be measured separately?', options: ['Retrieval, ranking, answer support, and end-to-end user success', 'Parameter count and training loss for the final model', 'Page load time without retrieval or answer measures', 'Index size without query or task outcomes'], correctIndex: 0, explanation: 'Stage metrics help diagnose problems while end-to-end measures check the user outcome.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each part of the AI search design to its job.',
+    pairs: [
+      { left: 'Ingestion path', right: 'Extracts, chunks, and refreshes documents ahead of queries' },
+      { left: 'Authorization', right: 'Keeps restricted passages out of retrieved results' },
+      { left: 'Citations', right: 'Links the answer to evidence a reader can inspect' },
+      { left: 'Unsupported-answer fallback', right: 'Abstains or asks when the evidence is weak' },
+    ],
+    explanation: 'Ingestion prepares content before queries, authorization must be enforced during retrieval, and citations make answers traceable. When evidence is weak, the system should abstain or ask instead of guessing.',
+  },
 })

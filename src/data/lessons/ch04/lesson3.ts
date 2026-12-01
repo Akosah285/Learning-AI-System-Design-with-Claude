@@ -40,4 +40,15 @@ export const lesson = createShortLesson({
     { prompt: 'What is a warning sign of overload?', options: ['Growing queue depth and rising tail latency', 'Stable latency while queued work remains low', 'A lower offline model evaluation score', 'A larger number of indexed documents'], correctIndex: 0, explanation: 'Growing queues and tail latency can indicate demand exceeds service capacity.' },
     { prompt: 'How should a team evaluate a scheduler change?', options: ['Measure throughput, latency, resource use, and failures under representative traffic', 'Measure accelerator utilization alone and infer request latency from it', 'Test one short request at a time without concurrency', 'Assume published results match the team’s workload'], correctIndex: 0, explanation: 'Scheduler behavior depends on request lengths, concurrency, hardware, and service objectives.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each workload trait or control to what the lesson says it does.',
+    pairs: [
+      { left: 'Long prompts', right: 'Consume memory and add to prefill work' },
+      { left: 'Long generations', right: 'Hold server resources over a longer time' },
+      { left: 'Scheduler', right: 'Admits requests after checking available memory' },
+      { left: 'Queue bounds', right: 'Stop throughput gains causing unbounded waits' },
+    ],
+    explanation: 'Long prompts and long generations use memory and server time in different ways, so the scheduler checks available memory and capacity before admitting work. Queue bounds, timeouts, and fair scheduling keep throughput gains from creating unbounded user waits.',
+  },
 })

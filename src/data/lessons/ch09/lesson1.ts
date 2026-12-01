@@ -40,4 +40,10 @@ export const lesson = createShortLesson({
     { prompt: 'What does HTTP 429 commonly indicate?', options: ['The request rate is limited or too high', 'The returned answer failed a factuality check', 'The service returned a previously cached prompt', 'The model configuration was recently fine-tuned'], correctIndex: 0, explanation: '429 is the HTTP status for too many requests.' },
     { prompt: 'Why bound retries?', options: ['Immediate or endless retries can worsen overload', 'A retry always reduces the waiting time for a request', 'Retrying replaces the need for rate limits', 'Enough retries guarantee the service will recover'], correctIndex: 0, explanation: 'Bounded backoff helps clients recover without amplifying a capacity problem.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'Which rate-limiting mechanism allows a bounded burst up to its capacity and then refills at a sustained rate, rejecting or delaying excess requests?',
+    acceptedAnswers: ['token bucket', 'token bucket algorithm', 'token bucket rate limiter'],
+    explanation: 'A token bucket pairs a sustained refill rate with a bounded burst capacity. Limits are often set per user or tenant to protect shared capacity.',
+  },
 })

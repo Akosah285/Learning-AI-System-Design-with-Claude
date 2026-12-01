@@ -40,4 +40,10 @@ export const lesson = createShortLesson({
     { prompt: 'What is a useful baseline for a tuning experiment?', options: ['The untuned model evaluated on the same held-out task set', 'The tuned model measured on its training examples', 'A different task measured with a different metric', 'A published score without a comparable evaluation'], correctIndex: 0, explanation: 'The baseline enables a fair comparison on the task the team wants to improve.' },
     { prompt: 'What does LoRA change during adaptation?', options: ['It trains low-rank updates while base weights stay frozen', 'It changes all base weights using a full fine-tuning run', 'It replaces evaluation with a smaller training set', 'It inserts changing external facts into model weights automatically'], correctIndex: 0, explanation: 'LoRA is a parameter-efficient adaptation method; results depend on setup and task.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'Fill the blank with the lesson\'s term: ____ methods such as LoRA train smaller update matrices, which can reduce resource requirements.',
+    acceptedAnswers: ['parameter-efficient', 'parameter-efficient methods', 'parameter-efficient fine-tuning', 'PEFT'],
+    explanation: 'Parameter-efficient methods such as LoRA train small update matrices instead of every weight, which can lower resource needs. They still require good data, evaluation, and a plan for serving the adapted model.',
+  },
 })

@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -146,6 +147,12 @@ export const lesson: LessonData = {
         explanation: 'Explicit units and assumptions make the calculation transparent while keeping it appropriately approximate.',
         points: 10,
       },
+      createRecallQuestion('ch01l05', {
+        type: 'fill_blank',
+        prompt: 'To plan for busy periods, the lesson multiplies an average of about 1.16 requests per second by an assumed value of 3, giving roughly 3.5 requests per second. What does the lesson call this assumed multiplier?',
+        acceptedAnswers: ['peak-to-average factor', 'peak factor', 'peak-to-average ratio'],
+        explanation: 'The lesson assumes a peak-to-average factor of 3 to turn the average rate into a peak planning number. It is an example assumption that should be validated with usage data.',
+      }),
     ],
     passingScore: 70,
   },

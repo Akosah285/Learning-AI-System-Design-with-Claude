@@ -39,4 +39,10 @@ export const lesson = createShortLesson({
     { prompt: 'Why monitor quality separately from availability?', options: ['A service can respond successfully with an incorrect or unhelpful answer', 'An available endpoint proves its answers are correct', 'Quality and throughput describe the same service outcome', 'A healthy server guarantees every answer is grounded'], correctIndex: 0, explanation: 'Service health and model-task quality describe different outcomes.' },
     { prompt: 'What is a privacy-aware telemetry practice?', options: ['Minimize and protect sensitive content while retaining useful operational signals', 'Keep full user text indefinitely to support future debugging', 'Give all operators access to every trace by default', 'Disable retention limits so historical traces remain available'], correctIndex: 0, explanation: 'Data minimization and access controls reduce telemetry risk while preserving diagnostic value.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'A trace links the operations of one request into a single path. What is each timed unit of work inside a trace called?',
+    acceptedAnswers: ['span', 'spans', 'trace span'],
+    explanation: 'Spans record the duration and outcome of individual stages such as retrieval, the model call, or a tool lookup. Separate spans show where a slow request actually spent its time.',
+  },
 })

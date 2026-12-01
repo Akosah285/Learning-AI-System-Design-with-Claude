@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -143,6 +144,16 @@ export const lesson: LessonData = {
         explanation: 'Retrieval quality must be checked on the actual task, and the original source is needed to verify or use a candidate.',
         points: 10,
       },
+      createRecallQuestion('ch02l01', {
+        type: 'drag_match',
+        prompt: 'Match each step of one embedding search to what happens in it.',
+        pairs: [
+          { left: 'Prepare articles', right: 'Store each vector with an ID and a link to the text' },
+          { left: 'Encode the question', right: 'Runs at search time on what the customer typed' },
+          { left: 'Rank candidates', right: 'Compares vectors to return likely matches' },
+        ],
+        explanation: 'Articles are encoded and stored ahead of time with an ID and a link to the original text. At search time the question is encoded with a compatible method, and its vector is compared with article vectors to return candidates that still need checking.',
+      }),
     ],
     passingScore: 70,
   },

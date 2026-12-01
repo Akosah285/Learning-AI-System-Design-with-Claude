@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -147,6 +148,12 @@ export const lesson: LessonData = {
         explanation: 'When relevant evidence reaches the model but the answer is unsupported, investigate how context and instructions are handled during generation.',
         points: 10,
       },
+      createRecallQuestion('ch03l01', {
+        type: 'fill_blank',
+        prompt: 'A RAG system has two paths. The query path retrieves evidence and generates an answer for each request. Name the other path, which prepares and indexes sources ahead of requests.',
+        acceptedAnswers: ['ingestion path', 'ingestion', 'ingestion pipeline', 'indexing path'],
+        explanation: 'The ingestion path processes sources into searchable chunks before a customer asks anything. Keeping it separate from the query path makes freshness, latency, and quality failures easier to locate.',
+      }),
     ],
     passingScore: 70,
   },

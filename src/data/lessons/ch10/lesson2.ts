@@ -59,4 +59,10 @@ export const lesson = createShortLesson({
     { prompt: 'What does a latency budget do?', options: ['Allocates the user-facing target across system stages', 'Guarantees the model meets its quality target', 'Sets current prices for input and output tokens', 'Replaces load testing at expected request volume'], correctIndex: 0, explanation: 'Stage budgets make latency targets measurable and diagnosable.' },
     { prompt: 'What must happen before using an illustrative price in a budget?', options: ['Replace it with a verified current rate and measured workload', 'Assume the example rate does not change over time', 'Omit output tokens from the serving estimate', 'Remove the period over which usage is counted'], correctIndex: 0, explanation: 'Pricing and workload assumptions must reflect the current deployment.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'In a streamed interface, which latency measure captures how quickly the user sees output begin, and should be tracked separately from total response time?',
+    acceptedAnswers: ['time to first token', 'TTFT', 'time to first token latency', 'first-token latency'],
+    explanation: 'Streaming can show the first token before the full answer is complete, so time to first token and total response time describe different user experiences. Budget and measure both.',
+  },
 })

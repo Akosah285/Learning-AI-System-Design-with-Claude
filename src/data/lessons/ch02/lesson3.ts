@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -142,6 +143,17 @@ export const lesson: LessonData = {
         explanation: 'Retrieval quality must be evaluated on the real query and filter workload, alongside latency and cost.',
         points: 10,
       },
+      createRecallQuestion('ch02l03', {
+        type: 'drag_match',
+        prompt: 'Match each retrieval technique to how the lesson describes it.',
+        pairs: [
+          { left: 'HNSW', right: 'Navigates a graph to reach nearby vectors' },
+          { left: 'IVF', right: 'Groups vectors, then searches selected groups' },
+          { left: 'Product quantization', right: 'Compresses vectors to cut memory use' },
+          { left: 'BM25', right: 'Sparse keyword search, unlike dense vectors' },
+        ],
+        explanation: 'HNSW and IVF are index families with different search strategies, product quantization can reduce memory with possible effects on ranking quality, and BM25 helps with exact terms. None is best for every workload, so each needs testing.',
+      }),
     ],
     passingScore: 70,
   },

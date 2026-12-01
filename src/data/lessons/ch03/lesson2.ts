@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -146,6 +147,12 @@ export const lesson: LessonData = {
         explanation: 'A controlled evaluation on the team\'s own data and queries reveals whether chunk settings help retrieval without unnecessary context or cost.',
         points: 10,
       },
+      createRecallQuestion('ch03l02', {
+        type: 'fill_blank',
+        prompt: 'Which field stored with each chunk tells you when the index must be refreshed because the source article changed?',
+        acceptedAnswers: ['version or update time', 'version', 'update time', 'version number', 'timestamp'],
+        explanation: 'The lesson stores a version or update time with chunk text so the index can be refreshed when the source changes, alongside the parent-document ID and access scope.',
+      }),
     ],
     passingScore: 70,
   },

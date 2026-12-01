@@ -1,4 +1,8 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
+import type { LessonData, MCQQuestion, QuizQuestion } from '../src/types'
+import { localDay, scheduleMiss, scheduleReview } from '../src/utils/spacedReview'
+import { normalizeAnswer, scoreQuestion } from '../src/utils/quizScoring'
+import { seededDerangedOrder } from '../src/utils/seededShuffle'
 import { CURRICULUM } from '../src/data/curriculum'
 import { LESSONS } from '../src/data/lessons'
 import { lesson } from '../src/data/lessons/ch01/lesson1'
@@ -12,6 +16,58 @@ import { FIGURES } from '../src/components/lesson/figures/figureScenes'
 
 const chapter2Lessons = [ch02l01, ch02l02, ch02l03]
 const chapter3Lessons = [ch03l01, ch03l02, ch03l03]
+const PROGRESS_KEY = 'genai_sysdesign_progress'
+
+async function answerCorrectly(dialog: Locator, question: QuizQuestion) {
+  if (question.type === 'multiple_choice') {
+    await dialog.getByRole('button', { name: question.options[question.correctIndex], exact: true }).click()
+  } else if (question.type === 'fill_blank') {
+    await dialog.getByRole('textbox', { name: 'Your answer' }).fill(question.acceptedAnswers[0])
+  } else {
+    for (const pair of question.pairs) {
+      await dialog.getByRole('button', { name: pair.left, exact: true }).click()
+      await dialog.getByRole('button', { name: pair.right, exact: true }).click()
+    }
+  }
+}
+
+async function answerIncorrectly(dialog: Locator, question: QuizQuestion) {
+  if (question.type === 'multiple_choice') {
+    const wrong = question.options.find((_, index) => index !== question.correctIndex)!
+    await dialog.getByRole('button', { name: wrong, exact: true }).click()
+  } else if (question.type === 'fill_blank') {
+    await dialog.getByRole('textbox', { name: 'Your answer' }).fill('not sure')
+  }
+}
+
+async function takeLessonQuiz(page: Page, data: LessonData, answer: typeof answerCorrectly) {
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await page.getByRole('button', { name: 'Take quiz', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Lesson quiz' })
+  for (const [index, question] of data.quiz.questions.entries()) {
+    await answer(dialog, question)
+    if (index < data.quiz.questions.length - 1) {
+      await dialog.getByRole('button', { name: 'Next', exact: true }).click()
+    }
+  }
+  await dialog.getByRole('button', { name: 'Submit answers' }).click()
+  return dialog
+}
+
+async function storedProgress(page: Page) {
+  return page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? '{}'), PROGRESS_KEY)
+}
+
+function lessonSource(data: LessonData): string {
+  const strings: string[] = []
+  const collect = (value: unknown) => {
+    if (typeof value === 'string') strings.push(value)
+    else if (Array.isArray(value)) value.forEach(collect)
+    else if (value && typeof value === 'object') Object.values(value).forEach(collect)
+  }
+  collect(data.blocks.filter(block => block.type !== 'inline_quiz'))
+  return ` ${normalizeAnswer(strings.join(' '))} `
+}
 
 test('motion figures advance with each learner-paced step', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -231,11 +287,7 @@ test('lesson controls and quiz completion preserve progress and return keyboard 
   await expect(takeQuiz).toBeFocused()
   await takeQuiz.click()
   for (const [index, question] of lesson.quiz.questions.entries()) {
-    if (question.type === 'multiple_choice') {
-      await dialog.getByRole('button', { name: question.options[question.correctIndex], exact: true }).click()
-    } else if (question.type === 'fill_blank') {
-      await dialog.getByRole('textbox').fill(question.acceptedAnswers[0])
-    }
+    await answerCorrectly(dialog, question)
     if (index < lesson.quiz.questions.length - 1) {
       await dialog.getByRole('button', { name: 'Next', exact: true }).click()
     }
@@ -295,19 +347,7 @@ test('chapter 2 lessons teach and check retrieval decisions in short sessions', 
     await check.getByRole('button', { name: 'Check answer', exact: true }).click()
     await expect(check.getByText('Correct', { exact: true })).toBeVisible()
 
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await page.getByRole('button', { name: 'Take quiz', exact: true }).click()
-    const dialog = page.getByRole('dialog', { name: 'Lesson quiz' })
-    for (const [index, quizQuestion] of lesson.quiz.questions.entries()) {
-      if (quizQuestion.type !== 'multiple_choice') {
-        throw new Error(`Expected multiple-choice review questions in ${lesson.meta.id}`)
-      }
-      await dialog.getByRole('button', { name: quizQuestion.options[quizQuestion.correctIndex], exact: true }).click()
-      if (index < lesson.quiz.questions.length - 1) {
-        await dialog.getByRole('button', { name: 'Next', exact: true }).click()
-      }
-    }
-    await dialog.getByRole('button', { name: 'Submit answers' }).click()
+    const dialog = await takeLessonQuiz(page, lesson, answerCorrectly)
     await expect(dialog.getByText('100%', { exact: true })).toBeVisible()
     await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
   }
@@ -331,19 +371,7 @@ test('chapter 3 lessons teach a RAG pipeline in short, testable sessions', async
     await check.getByRole('button', { name: 'Check answer', exact: true }).click()
     await expect(check.getByText('Correct', { exact: true })).toBeVisible()
 
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await page.getByRole('button', { name: 'Take quiz', exact: true }).click()
-    const dialog = page.getByRole('dialog', { name: 'Lesson quiz' })
-    for (const [index, quizQuestion] of lesson.quiz.questions.entries()) {
-      if (quizQuestion.type !== 'multiple_choice') {
-        throw new Error(`Expected multiple-choice review questions in ${lesson.meta.id}`)
-      }
-      await dialog.getByRole('button', { name: quizQuestion.options[quizQuestion.correctIndex], exact: true }).click()
-      if (index < lesson.quiz.questions.length - 1) {
-        await dialog.getByRole('button', { name: 'Next', exact: true }).click()
-      }
-    }
-    await dialog.getByRole('button', { name: 'Submit answers' }).click()
+    const dialog = await takeLessonQuiz(page, lesson, answerCorrectly)
     await expect(dialog.getByText('100%', { exact: true })).toBeVisible()
     await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
   }
@@ -396,7 +424,218 @@ test('every lesson follows the short-session learning contract', () => {
       expect(lesson.blocks.filter(block => block.type === 'hint')).toHaveLength(1)
       expect(lesson.blocks.filter(block => block.type === 'estimation_calc' || block.type === 'mock_interview')
         .map(block => block.type)).toEqual(specialBlockType ? [specialBlockType] : [])
-      expect(lesson.quiz.questions).toHaveLength(4)
+      expect(lesson.quiz.questions.filter(question => question.type === 'multiple_choice')).toHaveLength(4)
+      expect(lesson.quiz.questions).toHaveLength(5)
     }
   }
+})
+
+test('every lesson quiz ends with one recall question grounded in the lesson', () => {
+  const kinds = { fill_blank: 0, drag_match: 0 }
+  for (const data of Object.values(LESSONS)) {
+    const recall = data.quiz.questions.filter(question => question.type !== 'multiple_choice')
+    expect(recall, `${data.meta.id} needs one recall question`).toHaveLength(1)
+    const [question] = recall
+    const source = lessonSource(data)
+    expect(question.id).toBe(`${data.meta.id}-q5`)
+    expect(data.quiz.questions.at(-1)).toBe(question)
+    expect(question.explanation.trim()).not.toBe('')
+
+    if (question.type === 'fill_blank') {
+      kinds.fill_blank++
+      const prompt = ` ${normalizeAnswer(question.prompt)} `
+      expect(question.caseSensitive).toBe(false)
+      expect(question.acceptedAnswers.length).toBeGreaterThan(0)
+      for (const answer of question.acceptedAnswers) {
+        expect(prompt, `${question.id} prompt gives away "${answer}"`).not.toContain(` ${normalizeAnswer(answer)} `)
+      }
+      expect(source, `${question.id} answer should come from the lesson`).toContain(` ${normalizeAnswer(question.acceptedAnswers[0])} `)
+    } else if (question.type === 'drag_match') {
+      kinds.drag_match++
+      const lefts = question.pairs.map(pair => normalizeAnswer(pair.left))
+      const rights = question.pairs.map(pair => normalizeAnswer(pair.right))
+      expect(question.pairs.length).toBeGreaterThanOrEqual(3)
+      expect(question.pairs.length).toBeLessThanOrEqual(4)
+      expect(new Set(lefts).size).toBe(lefts.length)
+      expect(new Set(rights).size).toBe(rights.length)
+      for (const [index, left] of lefts.entries()) {
+        expect(source, `${question.id} term "${question.pairs[index].left}" should come from the lesson`).toContain(` ${left} `)
+        expect(rights[index], `${question.id} match repeats its term`).not.toContain(left)
+      }
+    }
+  }
+  expect(kinds.fill_blank).toBeGreaterThanOrEqual(12)
+  expect(kinds.drag_match).toBeGreaterThanOrEqual(12)
+})
+
+test('recall questions are not answered by the quiz questions shown before them', () => {
+  const keyWords = (text: string) => new Set(normalizeAnswer(text).split(' ').filter(word => word.length >= 4).map(word => word.replace(/s$/, '')))
+  const giveaways: string[] = []
+  for (const data of Object.values(LESSONS)) {
+    const choices = data.quiz.questions.filter((question): question is MCQQuestion => question.type === 'multiple_choice')
+    const recall = data.quiz.questions.at(-1)!
+    if (recall.type === 'fill_blank') {
+      const shown = ` ${choices.map(question => normalizeAnswer([question.prompt, ...question.options].join(' '))).join(' ')} `
+      for (const answer of recall.acceptedAnswers) {
+        if (shown.includes(` ${normalizeAnswer(answer)} `)) giveaways.push(`${recall.id}: an earlier quiz question shows "${answer}"`)
+      }
+    } else if (recall.type === 'drag_match') {
+      for (const pair of recall.pairs) {
+        const words = keyWords(pair.right)
+        for (const question of choices) {
+          const answerWords = keyWords(question.options[question.correctIndex])
+          const shared = [...words].filter(word => answerWords.has(word)).length
+          if (shared / words.size >= 0.5) giveaways.push(`${recall.id}: "${pair.right}" restates the answer to "${question.prompt}"`)
+        }
+      }
+    }
+  }
+  expect(giveaways).toEqual([])
+})
+
+test('no matching answer starts beside its own term', () => {
+  const aligned: string[] = []
+  for (const data of Object.values(LESSONS)) {
+    for (const question of data.quiz.questions) {
+      if (question.type !== 'drag_match') continue
+      const rights = question.pairs.map(pair => pair.right)
+      const shown = seededDerangedOrder(rights, question.id)
+      expect([...shown].sort()).toEqual([...rights].sort())
+      shown.forEach((right, index) => { if (right === rights[index]) aligned.push(`${question.id}: "${right}"`) })
+    }
+  }
+  expect(aligned).toEqual([])
+})
+
+test('typed recall answers tolerate case, hyphens, and trailing punctuation', () => {
+  const question: QuizQuestion = {
+    id: 'sample', type: 'fill_blank', prompt: 'Name the latency metric.',
+    acceptedAnswers: ['time to first token', 'TTFT'], caseSensitive: false, explanation: 'Sample', points: 10,
+  }
+  expect(scoreQuestion(question, ' Time-to-first-token. ')).toBe(true)
+  expect(scoreQuestion(question, 'ttft')).toBe(true)
+  expect(scoreQuestion(question, 'time to last token')).toBe(false)
+})
+
+test('recalled questions return after 1, 3, and 7 days, then retire', () => {
+  const missed = scheduleMiss('sample-q1', 'sample', '2026-03-30')
+  expect(missed).toEqual({ questionId: 'sample-q1', lessonId: 'sample', box: 1, dueDate: '2026-03-31' })
+  const second = scheduleReview(missed, true, '2026-03-31')
+  expect(second).toMatchObject({ box: 2, dueDate: '2026-04-03' })
+  const third = scheduleReview(second!, true, '2026-04-03')
+  expect(third).toMatchObject({ box: 3, dueDate: '2026-04-10' })
+  expect(scheduleReview(third!, true, '2026-04-10')).toBeNull()
+  expect(scheduleReview(third!, false, '2026-04-10')).toMatchObject({ box: 1, dueDate: '2026-04-11' })
+})
+
+test('due missed questions can be recalled from the course overview', async ({ page }) => {
+  const source = LESSONS.ch02l01
+  const inline = source.blocks.find(block => block.type === 'inline_quiz')
+  const quizQuestion = source.quiz.questions.find(question => question.type === 'multiple_choice')
+  if (inline?.type !== 'inline_quiz' || quizQuestion?.type !== 'multiple_choice') throw new Error('Expected ch02l01 checks')
+  const queue = Object.fromEntries([inline.question.id, quizQuestion.id].map(questionId =>
+    [questionId, { questionId, lessonId: 'ch02l01', box: 1, dueDate: '2020-01-01' }]))
+  await page.addInitScript(({ key, reviewQueue }) => {
+    if (sessionStorage.getItem('seeded')) return
+    sessionStorage.setItem('seeded', 'yes')
+    localStorage.setItem(key, JSON.stringify({ lessons: {}, reviewQueue }))
+  }, { key: PROGRESS_KEY, reviewQueue: queue })
+
+  await page.goto('/#/')
+  const review = page.getByRole('region', { name: 'Spaced review' })
+  await expect(review.getByRole('heading', { name: '2 questions due', exact: true })).toBeVisible()
+  await review.getByRole('link', { name: 'Start review', exact: true }).click()
+  await expect(page).toHaveURL(/#\/review$/)
+  await expect(page.getByRole('heading', { name: 'Spaced review', exact: true, level: 1 })).toBeVisible()
+
+  const session = page.getByRole('region', { name: 'Review question' })
+  await session.getByRole('button', { name: inline.question.correctAnswer, exact: true }).click()
+  await session.getByRole('button', { name: 'Check answer', exact: true }).click()
+  await expect(session.getByText('Correct', { exact: true })).toBeVisible()
+  await expect(session.getByText('Next review in 3 days', { exact: true })).toBeVisible()
+  await session.getByRole('button', { name: 'Next question', exact: true }).click()
+
+  await answerIncorrectly(session, quizQuestion)
+  await session.getByRole('button', { name: 'Check answer', exact: true }).click()
+  await expect(session.getByText('Incorrect', { exact: true })).toBeVisible()
+  await expect(session.getByText('Next review tomorrow', { exact: true })).toBeVisible()
+  await session.getByRole('button', { name: 'Finish review', exact: true }).click()
+
+  await expect(page.getByRole('heading', { name: 'Review complete', exact: true })).toBeVisible()
+  await expect(page.getByText('1 of 2 recalled', { exact: true })).toBeVisible()
+  const { reviewQueue } = await storedProgress(page)
+  expect(reviewQueue[inline.question.id]).toMatchObject({ box: 2, dueDate: localDay(3) })
+  expect(reviewQueue[quizQuestion.id]).toMatchObject({ box: 1, dueDate: localDay(1) })
+
+  await page.getByRole('link', { name: 'Back to course overview', exact: true }).click()
+  await expect(review.getByRole('heading', { name: 'Nothing due today', exact: true })).toBeVisible()
+  await expect(review.getByText('Next review tomorrow.', { exact: true })).toBeVisible()
+  await expect(review.getByRole('link', { name: 'Start review' })).toHaveCount(0)
+})
+
+test('a wrong inline answer is explained and queued for review tomorrow', async ({ page }) => {
+  const block = LESSONS.ch01l01.blocks.find(item => item.type === 'inline_quiz')
+  if (block?.type !== 'inline_quiz' || !block.question.options) throw new Error('Expected a ch01l01 inline check')
+  const wrong = block.question.options.find(option => option !== block.question.correctAnswer)!
+  await page.goto('/#/lesson/ch01l01')
+  const check = page.getByRole('region', { name: 'Check your understanding' }).first()
+  await check.getByRole('button', { name: wrong, exact: true }).click()
+  await check.getByRole('button', { name: 'Check answer', exact: true }).click()
+  await expect(check.getByText('Incorrect', { exact: true })).toBeVisible()
+  await expect(check.getByText('This question comes back for review tomorrow.', { exact: true })).toBeVisible()
+  await expect(check.getByText('+10 XP', { exact: true })).toHaveCount(0)
+  const { reviewQueue } = await storedProgress(page)
+  expect(reviewQueue[block.question.id]).toEqual({
+    questionId: block.question.id, lessonId: 'ch01l01', box: 1, dueDate: localDay(1),
+  })
+})
+
+test('first-try correct inline answers celebrate, earn XP, and drop particles when motion is reduced', async ({ page }) => {
+  const checks = LESSONS.ch01l01.blocks.filter(item => item.type === 'inline_quiz')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#/lesson/ch01l01')
+  const first = page.getByRole('region', { name: 'Check your understanding' }).first()
+  if (checks[0]?.type !== 'inline_quiz') throw new Error('Expected a ch01l01 inline check')
+  await first.getByRole('button', { name: checks[0].question.correctAnswer, exact: true }).click()
+  await first.getByRole('button', { name: 'Check answer', exact: true }).click()
+  await expect(first.getByText('Correct', { exact: true })).toBeVisible()
+  await expect(first.getByText('+10 XP', { exact: true })).toBeVisible()
+  await expect(first.locator('.wb-burst')).toHaveCount(1)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  const second = page.getByRole('region', { name: 'Check your understanding' }).nth(1)
+  if (checks[1]?.type !== 'inline_quiz') throw new Error('Expected a second ch01l01 inline check')
+  await second.getByRole('button', { name: checks[1].question.correctAnswer, exact: true }).click()
+  await second.getByRole('button', { name: 'Check answer', exact: true }).click()
+  await expect(second.getByText('+10 XP', { exact: true })).toBeVisible()
+  await expect(second.locator('.wb-burst')).toHaveCount(0)
+  expect((await storedProgress(page)).totalXP).toBe(20)
+})
+
+test('a passed quiz counts up with a celebration that reduced motion skips', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#/lesson/ch01l01')
+  let dialog = await takeLessonQuiz(page, LESSONS.ch01l01, answerCorrectly)
+  await expect(dialog.getByText('100%', { exact: true })).toBeVisible()
+  await expect(dialog.getByText('Quiz passed', { exact: true })).toBeVisible()
+  await expect(dialog.locator('.wb-confetti')).toHaveCount(1)
+  await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#/lesson/ch01l02')
+  dialog = await takeLessonQuiz(page, LESSONS.ch01l02, answerCorrectly)
+  await expect(dialog.getByText('100%', { exact: true })).toBeVisible()
+  await expect(dialog.locator('.wb-confetti')).toHaveCount(0)
+})
+
+test('a failed quiz encourages a retry and queues each missed question', async ({ page }) => {
+  await page.goto('/#/lesson/ch01l01')
+  const dialog = await takeLessonQuiz(page, LESSONS.ch01l01, answerIncorrectly)
+  await expect(dialog.getByText('0%', { exact: true })).toBeVisible()
+  await expect(dialog.getByText('5 missed questions come back for review tomorrow.', { exact: true })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Retry quiz', exact: true })).toBeVisible()
+  await expect(dialog.locator('.wb-confetti')).toHaveCount(0)
+  const { reviewQueue } = await storedProgress(page)
+  expect(Object.keys(reviewQueue).sort()).toEqual(LESSONS.ch01l01.quiz.questions.map(question => question.id).sort())
 })

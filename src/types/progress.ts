@@ -14,10 +14,20 @@ export interface LessonProgress {
   inlineAnswers: Record<string, boolean>
 }
 
+export interface ReviewItem {
+  questionId: string
+  lessonId: string
+  /** Leitner box: 1 after a miss, rising with each spaced recall. */
+  box: number
+  /** Local calendar day (YYYY-MM-DD) the question is next due. */
+  dueDate: string
+}
+
 export interface UserProgress {
   lessons: Record<string, LessonProgress>
   currentLessonId: string | null
   streakDays: number
   lastActivityDate: string | null
   totalXP: number
+  reviewQueue: Record<string, ReviewItem>
 }

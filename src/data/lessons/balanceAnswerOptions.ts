@@ -1,19 +1,5 @@
 import type { LessonData } from '../../types'
-
-function shuffle<T>(values: T[], seed: string): T[] {
-  const shuffled = [...values]
-  let state = 2166136261
-  for (const character of seed) state = Math.imul(state ^ character.charCodeAt(0), 16777619) >>> 0
-
-  for (let index = shuffled.length - 1; index > 0; index--) {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
-    const swapIndex = state % (index + 1)
-    const current = shuffled[index]
-    shuffled[index] = shuffled[swapIndex]
-    shuffled[swapIndex] = current
-  }
-  return shuffled
-}
+import { seededShuffle as shuffle } from '../../utils/seededShuffle'
 
 function moveCorrectAnswer(options: string[], correctAnswer: string, position: number, questionId: string): string[] {
   if (options.length !== 4 || options.filter(option => option === correctAnswer).length !== 1) {

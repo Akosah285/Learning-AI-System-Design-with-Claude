@@ -39,4 +39,15 @@ export const lesson = createShortLesson({
     { prompt: 'What is least privilege for tools?', options: ['Grant only the capabilities needed for the task', 'Give each model every action that might be useful', 'Skip checks when a user has signed in', 'Allow broad actions after displaying a disclaimer'], correctIndex: 0, explanation: 'Limiting tool authority reduces the impact of erroneous or malicious proposals.' },
     { prompt: 'Why test both false positives and misses?', options: ['Controls can block legitimate requests or fail to stop risky ones', 'A low false-positive rate proves risky requests are blocked', 'Only blocked requests provide useful safety evidence', 'Tests can replace permission checks in application code'], correctIndex: 0, explanation: 'Both overblocking and underblocking affect safety and usability.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each guardrail to what the lesson says it does.',
+    pairs: [
+      { left: 'Input validation', right: 'Limits malformed or oversized requests' },
+      { left: 'Access control', right: 'Limits what information a user can retrieve' },
+      { left: 'Output checks', right: 'Catch known violations but can miss novel failures' },
+      { left: 'Confirmation steps', right: 'Explicit approval before irreversible actions' },
+    ],
+    explanation: 'Each guardrail covers a different stage of the request. Output checks can miss subtle or novel failures, so they complement least privilege, confirmation for sensitive actions, and human review rather than replace them.',
+  },
 })

@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -146,6 +147,12 @@ export const lesson: LessonData = {
         explanation: 'Scaling results are evidence from particular experiments; teams should validate choices for their own task and constraints.',
         points: 10,
       },
+      createRecallQuestion('ch01l02', {
+        type: 'fill_blank',
+        prompt: 'Under a fixed training-compute budget, a very large model trained on too few tokens may be left ____. Give the one-word term the lesson uses.',
+        acceptedAnswers: ['undertrained', 'under-trained'],
+        explanation: 'Model size and training data compete for the same compute budget. A very large model that sees too few tokens may be undertrained, while a smaller model can use more data within the same budget.',
+      }),
     ],
     passingScore: 70,
   },

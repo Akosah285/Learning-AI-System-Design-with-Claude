@@ -54,4 +54,15 @@ export const lesson = createShortLesson({
     { prompt: 'Does average in-flight work equal peak concurrency?', options: ['No; bursts and request variation can make peaks higher', 'Yes; the average rate represents every peak', 'Only when all requests use the same GPU', 'Only when requests generate no output tokens'], correctIndex: 0, explanation: 'Averages do not represent every peak or tail behavior.' },
     { prompt: 'Why state assumptions?', options: ['They make estimates clear and revisable', 'They make an estimate exact without measurements', 'They replace load tests on the target workload', 'They guarantee that planned capacity is sufficient'], correctIndex: 0, explanation: 'Transparent assumptions make an estimate discussable and testable.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each estimation idea to what it means in this lesson.',
+    pairs: [
+      { left: 'Little’s Law', right: 'Average in-flight work equals throughput times average time' },
+      { left: 'Average request rate', right: 'Requests per day divided by 86,400 seconds' },
+      { left: 'Peak factor', right: 'Assumed multiplier from average load to burst load' },
+      { left: 'Define the boundary', right: 'Decide whether to count user requests or model calls' },
+    ],
+    explanation: 'A first estimate converts daily volume to a per-second rate, applies Little’s Law for average in-flight work, and states a peak assumption. A clear boundary keeps user requests and internal model calls from being mixed.',
+  },
 })

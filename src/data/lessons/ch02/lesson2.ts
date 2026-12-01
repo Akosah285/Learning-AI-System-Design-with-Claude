@@ -1,4 +1,5 @@
 import type { LessonData } from '../../../types'
+import { createRecallQuestion } from '../createShortLesson'
 
 export const lesson: LessonData = {
   meta: {
@@ -146,6 +147,16 @@ export const lesson: LessonData = {
         explanation: 'The ID connects a search hit to the original article and its authorized metadata.',
         points: 10,
       },
+      createRecallQuestion('ch02l02', {
+        type: 'drag_match',
+        prompt: 'Match each part of a stored search record to the job it does.',
+        pairs: [
+          { left: 'Vector', right: 'Lets search rank articles by similarity to the query' },
+          { left: 'Metadata', right: 'Lets search filter by product area or access scope' },
+          { left: 'Vector database', right: 'Manages storage and search but not which fields matter' },
+        ],
+        explanation: 'The vector supports similarity search and the metadata supports filtering. A vector database manages vector storage and search, but it does not decide which metadata matters or guarantee a good result.',
+      }),
     ],
     passingScore: 70,
   },

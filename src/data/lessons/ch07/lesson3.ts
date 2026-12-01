@@ -39,4 +39,10 @@ export const lesson = createShortLesson({
     { prompt: 'What should a coordinator define?', options: ['Handoffs, conflict handling, stopping rules, and budgets', 'Agent names without input or output contracts', 'Retry behavior that continues without a fixed limit', 'A rule to merge all outputs as if they agree'], correctIndex: 0, explanation: 'Explicit coordination rules prevent unbounded work and unclear result merging.' },
     { prompt: 'What is a fair comparison for a multi-agent design?', options: ['A simpler baseline measured on success, cost, latency, and errors', 'The best multi-agent output against the baseline average', 'Different tasks that highlight each design’s strengths', 'The number of agents used to produce an answer'], correctIndex: 0, explanation: 'Compare systems on the same task and include the costs of coordination.' },
   ],
+  recall: {
+    type: 'fill_blank',
+    prompt: 'In a multi-agent design, which component assigns work to the workers and combines their results?',
+    acceptedAnswers: ['coordinator', 'orchestrator', 'coordinator agent', 'orchestrator agent'],
+    explanation: 'The coordinator, or orchestrator, assigns work, combines results, and decides what to do with missing or conflicting outputs. It should be able to stop rather than continue without bounds.',
+  },
 })

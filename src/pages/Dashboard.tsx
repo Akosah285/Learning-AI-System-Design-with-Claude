@@ -4,7 +4,35 @@ import { CURRICULUM } from '../data/curriculum'
 import { useProgressStore } from '../store/progressStore'
 import { isLessonUnlocked } from '../hooks/useProgress'
 import { getFirstUnfinishedLesson } from '../utils/lessonHelpers'
+import { describeNextReview, dueItems, localDay, nextDueDate, REVIEW_SESSION_SIZE } from '../utils/spacedReview'
+import { hasReviewQuestion } from '../utils/reviewQuestions'
 import { Icon } from '../components/ui/Icon'
+
+function ReviewCard() {
+  const queue = useProgressStore(s => s.progress.reviewQueue)
+  const tracked = Object.values(queue).filter(item => hasReviewQuestion(item.questionId))
+  if (tracked.length === 0) return null
+
+  const today = localDay()
+  const due = dueItems(queue, today).filter(item => hasReviewQuestion(item.questionId)).length
+  const next = nextDueDate(Object.fromEntries(tracked.map(item => [item.questionId, item])))
+  const outlook = next ? describeNextReview({ questionId: '', lessonId: '', box: 1, dueDate: next }, today) : null
+
+  return (
+    <section className={`wb-review${due ? ' is-due' : ''}`} aria-label="Spaced review">
+      <div className="wb-review-copy">
+        <div className="wb-meta">Spaced review<span>{tracked.length} in rotation</span></div>
+        <h2>{due === 0 ? 'Nothing due today' : due === 1 ? '1 question due' : `${due} questions due`}</h2>
+        <p>
+          {due === 0
+            ? `${outlook}.`
+            : `Questions you missed come back after 1, 3, and 7 days.${due > REVIEW_SESSION_SIZE ? ` Each round covers ${REVIEW_SESSION_SIZE}.` : ''}`}
+        </p>
+      </div>
+      {due > 0 && <Link className="wb-primary" to="/review">Start review <Icon name="arrow" /></Link>}
+    </section>
+  )
+}
 
 export function Dashboard() {
   const { key: locationKey } = useLocation()
@@ -71,6 +99,8 @@ export function Dashboard() {
           <p>A chapter at a time. Your progress stays with you.</p>
         </div>
       </section>
+
+      <ReviewCard />
 
       <dl className="wb-stats" aria-label="Your learning progress">
         <div><dt>Lessons completed</dt><dd>{completed} <span>/ {lessons.length}</span></dd></div>

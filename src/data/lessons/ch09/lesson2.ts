@@ -39,4 +39,15 @@ export const lesson = createShortLesson({
     { prompt: 'When is a smaller model a good optimization?', options: ['When it meets task quality and operating needs at lower cost', 'Whenever its parameter count is lower than the current model', 'When no task-specific evaluation results are available', 'When maximum quality matters regardless of serving cost'], correctIndex: 0, explanation: 'Model size alone does not determine whether it is fit for a task; evaluate the trade-off.' },
     { prompt: 'What should be monitored after a cost change?', options: ['Quality, latency, errors, and cost together', 'Only the current token price', 'Only the deployed model’s parameter count', 'Nothing further when total spend decreases'], correctIndex: 0, explanation: 'A cost improvement is useful only if user and reliability outcomes remain acceptable.' },
   ],
+  recall: {
+    type: 'drag_match',
+    prompt: 'Match each cost lever to the avoidable work it targets.',
+    pairs: [
+      { left: 'Context reduction', right: 'Cuts input tokens spent on irrelevant passages' },
+      { left: 'Output caps', right: 'Stops runaway generations from inflating spend' },
+      { left: 'Model routing', right: 'Sends routine requests to a cheaper model' },
+      { left: 'Caching', right: 'Avoids repeated work when reuse is safe' },
+    ],
+    explanation: 'Each lever fits a different measured cost driver, so attribute spend first. Then recheck quality, latency, and failure rates, since a cheaper path can still harm the user outcome.',
+  },
 })

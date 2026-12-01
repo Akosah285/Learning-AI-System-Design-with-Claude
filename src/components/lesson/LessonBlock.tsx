@@ -14,7 +14,7 @@ import { ComparisonTableBlock } from './blocks/ComparisonTableBlock'
 interface Props {
   block: LessonBlockType
   lessonId: string
-  onInlineAnswer?: (blockId: string, correct: boolean) => void
+  onInlineAnswer?: (blockId: string, questionId: string, correct: boolean) => number
 }
 
 export function LessonBlock({ block, lessonId, onInlineAnswer }: Props) {
