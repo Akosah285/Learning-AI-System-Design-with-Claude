@@ -21,22 +21,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'Why keep evaluation examples separate from training examples?',
-    options: ['To measure behavior on data the model was not trained on', 'To reduce the number of training tokens only', 'To guarantee zero model errors', 'To avoid tracking data sources'],
+    options: ['To measure behavior on data the model was not trained on', 'To keep the evaluation examples out of the training pipeline only', 'To ensure the model never makes an incorrect prediction', 'To avoid documenting which sources supplied training data'],
     correctIndex: 0,
     explanation: 'Held-out examples provide a more informative check of generalization than examples used to train.',
   },
   continuation: '## Preserve provenance and privacy\n\nData quality is not only formatting. Review whether examples reflect the desired product behavior and whether labels are consistent. Track corrections and exclusions so a dataset can be improved without silently changing its meaning. Protect source data, limit access, and apply retention rules appropriate to the product.\n\nWatch for leakage: duplicated examples or close variants across training and evaluation can make results look stronger than real-world performance. A dataset pipeline should make it possible to inspect samples, understand transformations, and connect a deployed model to its training data version.',
   secondCheck: {
     prompt: 'What is a likely consequence of near-duplicate examples crossing the train/evaluation split?',
-    options: ['Evaluation may overstate performance on genuinely unseen data', 'The training pipeline becomes automatically private', 'Every model output becomes deterministic', 'The model requires no monitoring'],
+    options: ['Evaluation may overstate performance on genuinely unseen data', 'The split proves the training data is private', 'The model becomes deterministic on unrelated inputs', 'Production monitoring is no longer needed'],
     correctIndex: 0,
     explanation: 'Related examples can leak information across splits and make the evaluation less representative.',
   },
   hint: { summary: 'Keep provenance with each dataset version', content: 'A run should be traceable to its source data and transformations. This supports reproducibility, debugging, and data-governance review.' },
   review: [
-    { prompt: 'What belongs in a data contract?', options: ['Expected fields, format, task scope, and quality rules', 'Only a model name', 'An instruction to ignore malformed records', 'A promise that data is unbiased'], correctIndex: 0, explanation: 'A data contract makes expected examples explicit so the pipeline can validate them.' },
-    { prompt: 'Why track dataset provenance?', options: ['To reproduce training and understand where examples came from', 'To guarantee no harmful examples exist', 'To avoid review', 'To increase sequence length'], correctIndex: 0, explanation: 'Provenance connects training outcomes to source data and transformations.' },
-    { prompt: 'What can duplicates across train and evaluation cause?', options: ['An overly optimistic evaluation estimate', 'Guaranteed better generalization', 'Automatic privacy compliance', 'Lower storage use with no trade-off'], correctIndex: 0, explanation: 'Leakage can make an evaluation set less independent of training.' },
-    { prompt: 'How should sensitive data be handled?', options: ['Minimize it and apply approved access and retention controls', 'Include every field by default', 'Copy it into logs for convenience', 'Share it across all training runs'], correctIndex: 0, explanation: 'Data minimization and controlled handling reduce unnecessary exposure.' },
+    { prompt: 'What belongs in a data contract?', options: ['Expected fields, format, task scope, and quality rules', 'A schema without task or validation requirements', 'A rule to silently discard malformed examples', 'A guarantee that all incoming data is unbiased'], correctIndex: 0, explanation: 'A data contract makes expected examples explicit so the pipeline can validate them.' },
+    { prompt: 'Why track dataset provenance?', options: ['To reproduce training and understand where examples came from', 'To prove every example is safe without reviewing it', 'To avoid documenting data transformations', 'To make examples longer during preprocessing'], correctIndex: 0, explanation: 'Provenance connects training outcomes to source data and transformations.' },
+    { prompt: 'What can duplicates across train and evaluation cause?', options: ['An overly optimistic evaluation estimate', 'A reliable guarantee of better generalization', 'Automatic compliance with privacy requirements', 'Lower storage use without any evaluation trade-off'], correctIndex: 0, explanation: 'Leakage can make an evaluation set less independent of training.' },
+    { prompt: 'How should sensitive data be handled?', options: ['Minimize it and apply approved access and retention controls', 'Include every available field in each training example', 'Copy raw sensitive text into logs for convenience', 'Reuse it across training runs without access review'], correctIndex: 0, explanation: 'Data minimization and controlled handling reduce unnecessary exposure.' },
   ],
 })

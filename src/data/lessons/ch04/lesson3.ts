@@ -22,22 +22,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'What is the main idea behind continuous batching for autoregressive generation?',
-    options: ['Adjust active requests between generation iterations', 'Wait for every request in a fixed batch to finish', 'Combine unrelated user data into one prompt', 'Increase model parameters during serving'],
+    options: ['Adjust active requests between generation iterations', 'Keep each static batch active until its longest request ends', 'Merge requests without preserving their separate contexts', 'Change model parameter values while generating tokens'],
     correctIndex: 0,
     explanation: 'Continuous batching can change batch membership as sequences progress, rather than holding a static batch until all requests end.',
   },
   continuation: '## Track utilization with user experience\n\nUseful signals include GPU memory use, active sequences, queue depth, tokens per second, time to first token, and inter-token latency. A high utilization percentage is not success if it causes timeouts or violates latency objectives. Conversely, low utilization during quiet periods may be an acceptable cost of responsive service.\n\nSet admission and queue policies around product priority and workload. Separate interactive traffic from long-running jobs if their latency needs differ. Test bursts and cancellations, and observe behavior under the same model, hardware, and token-length distribution expected in production.',
   secondCheck: {
     prompt: 'A batching change increases throughput but pushes p95 time-to-first-token beyond the target. What should you do?',
-    options: ['Tune or roll back the change to restore the service objective', 'Keep it because throughput is the only metric', 'Remove the latency objective', 'Increase queue depth without testing'],
+    options: ['Tune or roll back the change to restore the service objective', 'Keep the change because higher throughput outweighs any latency miss', 'Redefine the latency target after observing the regression', 'Increase queue depth and assume p95 will recover'],
     correctIndex: 0,
     explanation: 'Throughput is one metric among service goals. The system must meet the agreed latency and reliability requirements too.',
   },
   hint: { summary: 'Bound the queue', content: 'More queued requests do not create more GPU capacity. Define admission, timeout, and overload behavior before traffic saturates the server.' },
   review: [
-    { prompt: 'Why use batching in model serving?', options: ['To improve hardware utilization by processing multiple requests together', 'To guarantee every request has identical latency', 'To avoid measuring token lengths', 'To enforce user authorization'], correctIndex: 0, explanation: 'Batching can increase hardware utilization, with a potential latency trade-off.' },
-    { prompt: 'What can continuous batching change?', options: ['Which sequences are active between generation iterations', 'The model’s training dataset per request', 'The user’s access permissions', 'The tokenization vocabulary after deployment'], correctIndex: 0, explanation: 'The server can admit and retire sequences as generation progresses.' },
-    { prompt: 'What is a warning sign of overload?', options: ['Growing queue depth and rising tail latency', 'Stable latency with no queue', 'A model evaluation score', 'A fixed number of documents'], correctIndex: 0, explanation: 'Growing queues and tail latency can indicate demand exceeds service capacity.' },
-    { prompt: 'How should a team evaluate a scheduler change?', options: ['Measure throughput, latency, resource use, and failures under representative traffic', 'Measure GPU utilization only', 'Test one request at a time', 'Assume published results match its workload'], correctIndex: 0, explanation: 'Scheduler behavior depends on request lengths, concurrency, hardware, and service objectives.' },
+    { prompt: 'Why use batching in model serving?', options: ['To improve hardware utilization by processing multiple requests together', 'To make every request in a batch finish at the same time', 'To avoid tracking input and output token lengths', 'To apply authorization once for all users in a batch'], correctIndex: 0, explanation: 'Batching can increase hardware utilization, with a potential latency trade-off.' },
+    { prompt: 'What can continuous batching change?', options: ['Which sequences are active between generation iterations', 'The training examples used for each incoming request', 'The access permissions attached to each user', 'The model vocabulary after each deployment'], correctIndex: 0, explanation: 'The server can admit and retire sequences as generation progresses.' },
+    { prompt: 'What is a warning sign of overload?', options: ['Growing queue depth and rising tail latency', 'Stable latency while queued work remains low', 'A lower offline model evaluation score', 'A larger number of indexed documents'], correctIndex: 0, explanation: 'Growing queues and tail latency can indicate demand exceeds service capacity.' },
+    { prompt: 'How should a team evaluate a scheduler change?', options: ['Measure throughput, latency, resource use, and failures under representative traffic', 'Measure accelerator utilization alone and infer request latency from it', 'Test one short request at a time without concurrency', 'Assume published results match the team’s workload'], correctIndex: 0, explanation: 'Scheduler behavior depends on request lengths, concurrency, hardware, and service objectives.' },
   ],
 })

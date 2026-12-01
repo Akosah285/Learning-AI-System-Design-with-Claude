@@ -21,22 +21,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'A model requests account cancellation. What must happen before the application executes it?',
-    options: ['Validate arguments and authorization, and obtain required confirmation', 'Assume the model already verified the user', 'Execute because the tool name is valid', 'Return the cancellation result without calling the tool'],
+    options: ['Validate arguments and authorization, and obtain required confirmation', 'Trust the model’s account context as proof of user identity', 'Execute once the proposed function name matches a tool', 'Report success after validation without performing or checking the action'],
     correctIndex: 0,
     explanation: 'The model proposes a call. Application code must enforce permissions and product confirmation rules before performing an action.',
   },
   continuation: '## Design tools for safe execution\n\nExpose small tools with clear names, typed arguments, and limited authority. Validate identifiers and values against trusted application state, not just a schema. Use idempotency or duplicate detection for actions that could be retried, and set timeouts for external services. Return explicit errors when a tool fails so the system can recover or ask the user what to do.\n\nFor sensitive actions, separate read tools from write tools and use confirmation or human approval. Log the action and outcome while avoiding unnecessary personal data. Evaluate correct tool choice, argument validity, permission failures, and recovery from tool errors.',
   secondCheck: {
     prompt: 'Why should a payment or account-change tool handle duplicate requests safely?',
-    options: ['Retries or repeated model proposals can otherwise perform the action more than once', 'Typed arguments always prevent duplicate execution', 'A model never repeats a tool call', 'Duplicate actions improve reliability'],
+    options: ['Retries or repeated model proposals can otherwise perform the action more than once', 'A typed schema prevents a valid request from being repeated', 'A model proposal is always unique within one conversation', 'Repeating a side effect makes the result more reliable'],
     correctIndex: 0,
     explanation: 'Network errors and retries can cause repeated calls, so side-effecting tools need appropriate idempotency or duplicate handling.',
   },
   hint: { summary: 'Keep authority in the application', content: 'A model selects from available options; it does not grant itself permissions. Check the authenticated user and resource access at execution time.' },
   review: [
-    { prompt: 'What does function calling usually return to the application?', options: ['A proposed tool name and structured arguments', 'A completed action with authorization guaranteed', 'A database transaction already committed', 'A trusted user identity'], correctIndex: 0, explanation: 'The application receives a model proposal and decides whether and how to execute it.' },
-    { prompt: 'Where should resource authorization be checked?', options: ['In the application before returning or changing the resource', 'Only in the tool description', 'Only in the model prompt', 'After sensitive data is exposed'], correctIndex: 0, explanation: 'Application-side authorization protects data and actions independently of model behavior.' },
-    { prompt: 'What is a benefit of narrow tool schemas?', options: ['They limit and clarify the arguments an action accepts', 'They guarantee the model will choose correctly', 'They remove the need for permission checks', 'They authorize all users'], correctIndex: 0, explanation: 'Schemas support validation but do not replace authorization or product rules.' },
-    { prompt: 'How should tool errors be handled?', options: ['Return an explicit result and use a defined retry, fallback, or user handoff', 'Pretend the action succeeded', 'Hide the error from all logs', 'Retry forever'], correctIndex: 0, explanation: 'Explicit errors let the workflow recover without reporting a false success.' },
+    { prompt: 'What does function calling usually return to the application?', options: ['A proposed tool name and structured arguments', 'A completed action that the model has already authorized', 'A database change committed without application review', 'A verified user identity inferred from the tool call'], correctIndex: 0, explanation: 'The application receives a model proposal and decides whether and how to execute it.' },
+    { prompt: 'Where should resource authorization be checked?', options: ['In the application before returning or changing the resource', 'Only in the tool description sent to the model', 'Only in system instructions before the tool call', 'After the resource contents have been returned'], correctIndex: 0, explanation: 'Application-side authorization protects data and actions independently of model behavior.' },
+    { prompt: 'What is a benefit of narrow tool schemas?', options: ['They limit and clarify the arguments an action accepts', 'They ensure the model always selects the intended action', 'They replace permission checks when arguments are valid', 'They make each action available to every signed-in user'], correctIndex: 0, explanation: 'Schemas support validation but do not replace authorization or product rules.' },
+    { prompt: 'How should tool errors be handled?', options: ['Return an explicit result and use a defined retry, fallback, or user handoff', 'Return a success-shaped response so the model can continue', 'Suppress the error details from logs and monitoring', 'Retry every failed request until it eventually succeeds'], correctIndex: 0, explanation: 'Explicit errors let the workflow recover without reporting a false success.' },
   ],
 })

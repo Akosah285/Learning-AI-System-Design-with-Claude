@@ -22,22 +22,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'Which prompt is more testable?',
-    options: ['Answer from the supplied policy; if it is insufficient, say so and return the source title', 'Be smart and helpful', 'Always make the user happy', 'Answer confidently no matter what'],
+    options: ['Use the supplied policy; state gaps and cite its title', 'Answer from memory and cite the policy only when it seems useful', 'Follow the user’s preferred answer when evidence is unclear', 'Use retrieved text without checking whether it answers the question'],
     correctIndex: 0,
     explanation: 'The first instruction identifies evidence, fallback behavior, and expected output, which can be evaluated.',
   },
   continuation: '## Use patterns, then test them\n\nExamples can demonstrate the desired style or output format, especially when labels are ambiguous. Structured inputs can reduce confusion between instructions and user-supplied data. Keep prompts readable and versioned, and avoid adding long instructions that do not change the desired behavior.\n\nPrompt wording alone cannot guarantee correctness or prevent misuse. The application must enforce permissions, validate tool arguments, and check structured outputs. Run tests on common requests, edge cases, conflicting evidence, and malicious inputs. When behavior is wrong, classify the failure before adding another instruction: it may be a data, retrieval, model, or product issue.',
   secondCheck: {
     prompt: 'What is the best reason to add an example to a prompt?',
-    options: ['It demonstrates a desired behavior that is hard to describe precisely', 'It guarantees the output will never vary', 'It replaces authorization checks', 'It removes the need for evaluation'],
+    options: ['It shows a behavior that is hard to specify in words', 'It makes output identical across models and requests', 'It lets examples decide which data a user may access', 'It replaces evaluation of the resulting behavior'],
     correctIndex: 0,
     explanation: 'Examples can make ambiguous expectations concrete, but their effect still needs evaluation.',
   },
   hint: { summary: 'Keep instructions and data distinct', content: 'Label task instructions, retrieved evidence, and the user question clearly. This improves readability but is not a security boundary.' },
   review: [
-    { prompt: 'What belongs in a well-scoped prompt?', options: ['Task, relevant context, constraints, and expected output', 'Every document regardless of relevance', 'Secrets the model may need to infer', 'Only a request to be helpful'], correctIndex: 0, explanation: 'A clear prompt communicates what to do, with which context, under what constraints, and in what form.' },
-    { prompt: 'What can examples help with?', options: ['Showing a desired format or behavior', 'Guaranteeing correctness', 'Enforcing data access', 'Removing the need for version control'], correctIndex: 0, explanation: 'Examples make expectations concrete; they do not guarantee model behavior.' },
-    { prompt: 'Are delimiters a security boundary?', options: ['No; application controls and validation are still required', 'Yes, they block every prompt injection', 'Yes, they replace authorization', 'Only when the model is large'], correctIndex: 0, explanation: 'Delimiters aid structure but do not prevent malicious content from influencing a model.' },
-    { prompt: 'How should a prompt change be judged?', options: ['Run it against representative and edge-case evaluations', 'Choose the version with the most text', 'Trust one successful output', 'Remove all regression cases'], correctIndex: 0, explanation: 'A prompt change should be measured against the intended task and known failure cases.' },
+    { prompt: 'What belongs in a well-scoped prompt?', options: ['Task, relevant context, constraints, and output format', 'All available documents, even when unrelated', 'Sensitive details the model might infer from context', 'A broad request to be helpful without task criteria'], correctIndex: 0, explanation: 'A clear prompt communicates what to do, with which context, under what constraints, and in what form.' },
+    { prompt: 'What can examples help with?', options: ['Showing a desired format or behavior', 'Guaranteeing correct answers for unseen requests', 'Determining which records a user may access', 'Replacing tests whenever prompt wording changes'], correctIndex: 0, explanation: 'Examples make expectations concrete; they do not guarantee model behavior.' },
+    { prompt: 'Are delimiters a security boundary?', options: ['No; application controls and validation are still required', 'Yes; boundaries prevent all malicious text from influencing output', 'Yes; a clear prompt can replace access-control checks', 'Only when the model has a sufficiently large context window'], correctIndex: 0, explanation: 'Delimiters aid structure but do not prevent malicious content from influencing a model.' },
+    { prompt: 'How should a prompt change be judged?', options: ['Run it against representative and edge-case evaluations', 'Choose the version with the most explicit instructions', 'Trust one successful output from a typical request', 'Remove old cases that no longer match the new prompt'], correctIndex: 0, explanation: 'A prompt change should be measured against the intended task and known failure cases.' },
   ],
 })

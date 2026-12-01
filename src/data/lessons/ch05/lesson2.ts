@@ -21,22 +21,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'Why save a known-good prompt version?',
-    options: ['To reproduce behavior and roll back a harmful change', 'To guarantee all model outputs are identical', 'To avoid tracking which model was used', 'To remove the need for a test set'],
+    options: ['To reproduce behavior and roll back a harmful change', 'To keep output identical even when the model or settings change', 'To avoid recording the model and configuration used', 'To make future evaluation unnecessary'],
     correctIndex: 0,
     explanation: 'Version history makes changes traceable and enables a return to a previous behavior if a regression appears.',
   },
   continuation: '## Build a useful evaluation set\n\nInclude frequent requests, boundary cases, missing or conflicting evidence, and examples involving important policies. Define what counts as a good answer before looking at candidate outputs. Automated grading can help compare many examples, but calibrate it against human review and inspect failures rather than trusting one aggregate score.\n\nKeep evaluation examples separate from prompt demonstrations when possible, and protect any sensitive data used in testing. A/B tests can reveal user-impact differences, but only when exposure, outcome measures, and stop conditions are clearly defined.',
   secondCheck: {
     prompt: 'A prompt improves the average score but fails several high-impact policy cases. What should happen?',
-    options: ['Investigate and address the failures before broad release', 'Ship because the average improved', 'Delete the failing examples', 'Use a different metric after release'],
+    options: ['Investigate and address the failures before broad release', 'Ship because the aggregate score improved despite policy regressions', 'Remove the failing cases from the test set before release', 'Change acceptance criteria after observing the new results'],
     correctIndex: 0,
     explanation: 'Averages can conceal high-impact regressions. Review failures against product risk and acceptance criteria.',
   },
   hint: { summary: 'Review examples, not just scores', content: 'Keep a small set of outputs from both versions. Concrete examples help reviewers understand what changed and why a score moved.' },
   review: [
-    { prompt: 'What information should be associated with a prompt release?', options: ['Prompt version, model/configuration, tests, and change rationale', 'Only the date of the deployment', 'A secret user token', 'No record after launch'], correctIndex: 0, explanation: 'Version and configuration details make a prompt behavior reproducible and auditable.' },
-    { prompt: 'Why use a regression set?', options: ['To check that a change does not break known important behaviors', 'To guarantee every future query is covered', 'To replace production monitoring', 'To increase model size'], correctIndex: 0, explanation: 'Regression cases protect previously important behavior while a prompt evolves.' },
-    { prompt: 'What is a risk of relying only on an aggregate score?', options: ['High-impact failures can be hidden by good average results', 'It always catches every failure', 'It measures source permissions', 'It guarantees the prompt is safe'], correctIndex: 0, explanation: 'Review examples and slices as well as an overall score.' },
-    { prompt: 'What does gradual release provide?', options: ['A way to observe impact and limit exposure before broad rollout', 'A guarantee of zero errors', 'A replacement for rollback', 'A substitute for evaluation'], correctIndex: 0, explanation: 'Staged rollout can limit impact and surface behavior changes before full deployment.' },
+    { prompt: 'What information should be associated with a prompt release?', options: ['Prompt version, model settings, tests, and change rationale', 'Deployment date without the prompt or model version', 'A user credential for reproducing any request', 'No record once the prompt reaches production'], correctIndex: 0, explanation: 'Version and configuration details make a prompt behavior reproducible and auditable.' },
+    { prompt: 'Why use a regression set?', options: ['To check that a change preserves important known behaviors', 'To cover every possible future user request', 'To replace monitoring after a prompt release', 'To compare model sizes without task examples'], correctIndex: 0, explanation: 'Regression cases protect previously important behavior while a prompt evolves.' },
+    { prompt: 'What is a risk of relying only on an aggregate score?', options: ['High-impact failures can be hidden by good average results', 'The score identifies every individual failure automatically', 'The score verifies user access to source records', 'A passing average proves the prompt is safe'], correctIndex: 0, explanation: 'Review examples and slices as well as an overall score.' },
+    { prompt: 'What does gradual release provide?', options: ['A way to observe impact and limit exposure before broad rollout', 'A guarantee that the release will produce no errors', 'A way to skip rollback after a regression appears', 'A substitute for evaluation before deployment'], correctIndex: 0, explanation: 'Staged rollout can limit impact and surface behavior changes before full deployment.' },
   ],
 })

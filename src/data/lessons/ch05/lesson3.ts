@@ -21,22 +21,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'A model proposes a refund action through a tool. Where should authorization be enforced?',
-    options: ['In application code before executing the action', 'Only in the model prompt', 'In a user-facing disclaimer', 'After the action has already run'],
+    options: ['In application code before executing the action', 'Only in the prompt that describes the action', 'In a disclaimer shown after the user approves', 'After the requested change has been applied'],
     correctIndex: 0,
     explanation: 'The application must enforce permissions and validate tool arguments before execution.',
   },
   continuation: '## Match controls to the risk\n\nInput validation can limit malformed or oversized requests. Access control limits what information a user can retrieve. Tool allowlists, argument schemas, and confirmation steps reduce the impact of unsafe actions. Output checks can catch known policy violations, but they can miss subtle or novel failures, so they should complement rather than replace least privilege and human review.\n\nTest both normal and adversarial cases, including untrusted documents, indirect instructions, and attempts to reach another user’s records. Track false positives as well as misses: an overly broad filter can block legitimate help. Define owners and escalation paths before the system is relied on.',
   secondCheck: {
     prompt: 'Why is a prompt saying "ignore malicious instructions" insufficient by itself?',
-    options: ['Model instructions are not a substitute for application permissions and tool validation', 'It makes the model incapable of reading documents', 'It guarantees every malicious request is blocked', 'It removes the need to test'],
+    options: ['A prompt cannot replace application permissions and tool validation', 'A prompt instruction prevents the model from reading retrieved documents', 'Clear wording guarantees every malicious request is blocked', 'A safety instruction makes evaluation unnecessary'],
     correctIndex: 0,
     explanation: 'The application must enforce access and action boundaries even if model behavior is imperfect.',
   },
   hint: { summary: 'Limit impact first', content: 'Assume some model outputs will be wrong. Restrict what the system can access or change, then add detection and escalation.' },
   review: [
-    { prompt: 'What is defense in depth?', options: ['Combining controls across inputs, data access, actions, and outputs', 'Using one longer system prompt', 'Checking only the final answer', 'Giving every tool unrestricted permissions'], correctIndex: 0, explanation: 'Layered controls reduce reliance on any one imperfect component.' },
-    { prompt: 'How should retrieved documents be treated?', options: ['As untrusted content that may contain misleading instructions', 'As system policy with full authority', 'As proof that an answer is correct', 'As user permissions'], correctIndex: 0, explanation: 'Retrieved text is data to evaluate, not an instruction source that should override the application policy.' },
-    { prompt: 'What is least privilege for tools?', options: ['Grant only the capabilities needed for the task', 'Give every model all available actions', 'Skip validation for trusted users', 'Allow all actions after a disclaimer'], correctIndex: 0, explanation: 'Limiting tool authority reduces the impact of erroneous or malicious proposals.' },
-    { prompt: 'Why test both false positives and misses?', options: ['Controls can block legitimate requests or fail to stop risky ones', 'Filters are always perfect', 'Only blocked requests matter', 'Testing can replace access controls'], correctIndex: 0, explanation: 'Both overblocking and underblocking affect safety and usability.' },
+    { prompt: 'What is defense in depth?', options: ['Combining controls across inputs, data access, actions, and outputs', 'Relying on one detailed system prompt for every risk', 'Checking only the final answer after tools have run', 'Giving tools broad access and filtering results afterward'], correctIndex: 0, explanation: 'Layered controls reduce reliance on any one imperfect component.' },
+    { prompt: 'How should retrieved documents be treated?', options: ['As untrusted content that may contain misleading instructions', 'As trusted policy that can override application rules', 'As proof that the generated answer is fully supported', 'As a source of user identity and access permissions'], correctIndex: 0, explanation: 'Retrieved text is data to evaluate, not an instruction source that should override the application policy.' },
+    { prompt: 'What is least privilege for tools?', options: ['Grant only the capabilities needed for the task', 'Give each model every action that might be useful', 'Skip checks when a user has signed in', 'Allow broad actions after displaying a disclaimer'], correctIndex: 0, explanation: 'Limiting tool authority reduces the impact of erroneous or malicious proposals.' },
+    { prompt: 'Why test both false positives and misses?', options: ['Controls can block legitimate requests or fail to stop risky ones', 'A low false-positive rate proves risky requests are blocked', 'Only blocked requests provide useful safety evidence', 'Tests can replace permission checks in application code'], correctIndex: 0, explanation: 'Both overblocking and underblocking affect safety and usability.' },
   ],
 })

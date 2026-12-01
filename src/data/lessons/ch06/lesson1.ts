@@ -22,22 +22,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'The answer is wrong because the latest refund policy is missing from the prompt. What should you try first?',
-    options: ['Retrieve the current policy and supply it as evidence', 'Fine-tune on stale examples', 'Increase the model temperature', 'Remove citations'],
+    options: ['Retrieve the current policy and supply it as evidence', 'Fine-tune on old examples that omit the new policy', 'Raise temperature to make stored facts more current', 'Remove source checks so the model can answer freely'],
     correctIndex: 0,
     explanation: 'Retrieval is a better fit for providing current external facts than relying on model weights or prompt wording.',
   },
   continuation: '## Fine-tuning is a means, not a milestone\n\nSupervised fine-tuning teaches a model from examples of desired inputs and outputs. Parameter-efficient methods such as LoRA train smaller update matrices; QLoRA also uses a quantized frozen base. These approaches can reduce resource requirements, but the actual quality and savings depend on data, model, hardware, and training setup.\n\nKeep training examples representative and separate evaluation data from training data. Compare the tuned model with the untuned baseline, and include failure cases that matter to users. If a prompt-only or retrieval-based design meets the requirement, it may be simpler to maintain.',
   secondCheck: {
     prompt: 'What is a good reason to consider fine-tuning?',
-    options: ['A stable behavior gap persists and representative training and evaluation data are available', 'The product needs facts that change daily', 'The team has not defined success criteria', 'A model score is slightly lower on one example'],
+    options: ['A stable behavior gap persists and representative training and evaluation data are available', 'The product needs new facts that change every day', 'Success criteria are still undefined for the behavior', 'One example scores slightly below an arbitrary target'],
     correctIndex: 0,
     explanation: 'Tuning may help a repeatable behavior gap, but it requires suitable data and evaluation.',
   },
   hint: { summary: 'Keep a baseline', content: 'Before tuning, save baseline outputs and scores on the same evaluation set. That makes any improvement or regression visible.' },
   review: [
-    { prompt: 'When is retrieval often useful?', options: ['When answers need current or private external information', 'When every output needs a new style only', 'When no source documents exist', 'As a replacement for authorization'], correctIndex: 0, explanation: 'Retrieval supplies external evidence at request time, subject to access control and freshness.' },
-    { prompt: 'What does supervised fine-tuning use?', options: ['Examples of inputs paired with desired outputs', 'Only production latency metrics', 'A vector index without examples', 'A prompt with no model'], correctIndex: 0, explanation: 'Supervised fine-tuning trains on example input-output behavior.' },
-    { prompt: 'What is a useful baseline for a tuning experiment?', options: ['The untuned model evaluated on the same held-out task set', 'A single training example', 'A different task and metric', 'No comparison'], correctIndex: 0, explanation: 'The baseline enables a fair comparison on the task the team wants to improve.' },
-    { prompt: 'What does LoRA change during adaptation?', options: ['It trains low-rank update matrices while base weights are frozen', 'It guarantees no quality change', 'It replaces the evaluation set', 'It adds current facts automatically'], correctIndex: 0, explanation: 'LoRA is a parameter-efficient adaptation method; results depend on setup and task.' },
+    { prompt: 'When is retrieval often useful?', options: ['When answers need current or private external information', 'When the only goal is to change response tone', 'When no relevant source information is available', 'When application-side authorization is not implemented'], correctIndex: 0, explanation: 'Retrieval supplies external evidence at request time, subject to access control and freshness.' },
+    { prompt: 'What does supervised fine-tuning use?', options: ['Examples of inputs paired with desired outputs', 'Preference scores without target responses', 'A vector index of unlabeled source documents', 'Production latency measurements as training targets'], correctIndex: 0, explanation: 'Supervised fine-tuning trains on example input-output behavior.' },
+    { prompt: 'What is a useful baseline for a tuning experiment?', options: ['The untuned model evaluated on the same held-out task set', 'The tuned model measured on its training examples', 'A different task measured with a different metric', 'A published score without a comparable evaluation'], correctIndex: 0, explanation: 'The baseline enables a fair comparison on the task the team wants to improve.' },
+    { prompt: 'What does LoRA change during adaptation?', options: ['It trains low-rank updates while base weights stay frozen', 'It changes all base weights using a full fine-tuning run', 'It replaces evaluation with a smaller training set', 'It inserts changing external facts into model weights automatically'], correctIndex: 0, explanation: 'LoRA is a parameter-efficient adaptation method; results depend on setup and task.' },
   ],
 })

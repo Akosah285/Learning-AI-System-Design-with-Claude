@@ -21,22 +21,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'What should guide the first choice between a hosted API and self-hosting?',
-    options: ['Workload requirements and operational constraints', 'A rule that self-hosting is always cheaper', 'The framework with the most features', 'The model with the largest parameter count'],
+    options: ['Workload requirements and operational constraints', 'Self-hosting is cheaper at any request volume', 'A hosted API removes every privacy concern', 'Choose by benchmark score without workload details'],
     correctIndex: 0,
     explanation: 'The choice depends on the workload, privacy and control needs, cost structure, and the team’s ability to operate the service.',
   },
   continuation: '## Size the service around the workload\n\nInference has variable input and output lengths, and generated tokens take time to produce. A useful baseline records requests per second, prompt and completion tokens, time to first token, inter-token latency, and errors. Test the chosen model under representative traffic instead of relying on a vendor comparison or a single peak-throughput number.\n\nFor self-hosting, include deployment, scaling, upgrades, capacity planning, and on-call ownership in the cost. For a hosted endpoint, check current limits, data handling terms, regional availability, and failure behavior before production use.',
   secondCheck: {
     prompt: 'Which measure helps distinguish initial response delay from generation speed?',
-    options: ['Time to first token and inter-token latency', 'Total model parameter count', 'Number of documents in the corpus', 'Training loss only'],
+    options: ['Time to first token and inter-token latency', 'End-to-end duration and output length only', 'Average latency without queue time', 'Training throughput and loss'],
     correctIndex: 0,
     explanation: 'Time to first token measures initial delay; inter-token latency helps describe the pace of streamed generation.',
   },
   hint: { summary: 'Measure the whole request', content: 'Separate application overhead, queueing, time to first token, and token generation. A single end-to-end average can hide where users wait.' },
   review: [
-    { prompt: 'What does an inference service do?', options: ['Runs a trained model to produce a response for a request', 'Trains every model from scratch for each query', 'Stores only static web pages', 'Replaces application authorization'], correctIndex: 0, explanation: 'Inference is the use of a trained model to produce outputs for incoming requests.' },
-    { prompt: 'When is self-hosting a reasonable option?', options: ['When control needs and operating capability justify the added responsibility', 'Whenever the team wants zero maintenance', 'When no workload measurements exist', 'Only when inference has no latency target'], correctIndex: 0, explanation: 'Self-hosting offers control but also makes the team responsible for operating the service.' },
-    { prompt: 'Why measure prompt and output lengths?', options: ['They affect compute, memory, and request time', 'They determine access permissions', 'They remove the need for capacity testing', 'They make all requests take equal time'], correctIndex: 0, explanation: 'Input and generated token counts influence inference resource use and latency.' },
-    { prompt: 'What is a useful serving baseline?', options: ['Latency, throughput, token use, and error behavior under representative traffic', 'Model size alone', 'A single successful request', 'Training accuracy without production requests'], correctIndex: 0, explanation: 'A workload-aware baseline supports realistic capacity and user-experience decisions.' },
+    { prompt: 'What does an inference service do?', options: ['Runs a trained model to produce a response for a request', 'Trains or updates the model as each request arrives', 'Returns a cached answer without running model inference', 'Authorizes the caller and selects permitted data'], correctIndex: 0, explanation: 'Inference is the use of a trained model to produce outputs for incoming requests.' },
+    { prompt: 'When is self-hosting a reasonable option?', options: ['When control needs and operating capability justify the added responsibility', 'When the team wants control, even without staff to operate the service', 'When the workload has not been measured or bounded', 'When latency and privacy needs do not affect deployment'], correctIndex: 0, explanation: 'Self-hosting offers control but also makes the team responsible for operating the service.' },
+    { prompt: 'Why measure prompt and output lengths?', options: ['They affect compute, memory, and request time', 'They determine which users may access the service', 'They replace capacity tests under realistic traffic', 'They make requests use the same amount of compute'], correctIndex: 0, explanation: 'Input and generated token counts influence inference resource use and latency.' },
+    { prompt: 'What is a useful serving baseline?', options: ['Latency, throughput, token use, and error behavior under representative traffic', 'Model size and benchmark score without serving measurements', 'One successful request at a quiet time of day', 'Training accuracy measured without production traffic'], correctIndex: 0, explanation: 'A workload-aware baseline supports realistic capacity and user-experience decisions.' },
   ],
 })

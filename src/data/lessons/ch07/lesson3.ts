@@ -21,22 +21,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'What should justify adding another agent to a workflow?',
-    options: ['A measurable improvement that outweighs coordination and serving costs', 'The assumption that more agents are always more accurate', 'A desire to increase model-call count', 'A lack of task evaluation'],
+    options: ['A measurable improvement that outweighs coordination and serving costs', 'An expectation that added agents always improve answer quality', 'A goal to increase parallel model calls regardless of outcome', 'No baseline or evaluation evidence for the task'],
     correctIndex: 0,
     explanation: 'Multi-agent coordination adds cost and failure modes; evaluate whether it materially helps the task.',
   },
   continuation: '## Make handoffs observable\n\nDefine the message passed between agents, the evidence each may use, and what happens when outputs conflict. Set a maximum number of workers and handoffs, along with time and token budgets. The orchestrator should be able to stop, request clarification, or return a partial result rather than continuing without bounds.\n\nEvaluate not just final answers but also coordination failures: duplicated work, missing context, disagreement, and excessive retries. Use distinct data or methods when you need independent checks. If a single structured workflow performs just as well, it is usually easier to debug and operate.',
   secondCheck: {
     prompt: 'Two agents agree on an answer after reading the same incorrect source. What does their agreement prove?',
-    options: ['It does not prove correctness; both may share the same evidence failure', 'It guarantees independent verification', 'It means retrieval is unnecessary', 'It proves the source is current'],
+    options: ['It does not prove correctness; both may share the same evidence failure', 'It establishes independent confirmation even when both read one source', 'It shows that source retrieval did not affect either answer', 'It confirms the shared source is both correct and current'],
     correctIndex: 0,
     explanation: 'Agreement is not independent evidence when workers share the same faulty source or assumptions.',
   },
   hint: { summary: 'Count coordination as part of the design', content: 'Include extra calls, waiting, context transfer, and disagreement handling when estimating multi-agent latency and cost.' },
   review: [
-    { prompt: 'When might multiple agents help?', options: ['When bounded roles or separate context materially improve the task', 'Whenever one model is available', 'When no output contract exists', 'When the system has no evaluation data'], correctIndex: 0, explanation: 'Role separation can help, but should be justified for the actual task.' },
-    { prompt: 'What is a risk of shared evidence across agents?', options: ['They may repeat the same error rather than verify independently', 'Their agreement guarantees truth', 'It makes cost zero', 'It eliminates orchestration'], correctIndex: 0, explanation: 'Shared faulty evidence can produce correlated errors.' },
-    { prompt: 'What should a coordinator define?', options: ['Handoffs, conflict handling, stopping rules, and budgets', 'Only agent names', 'Unlimited retries', 'An assumption that all outputs agree'], correctIndex: 0, explanation: 'Explicit coordination rules prevent unbounded work and unclear result merging.' },
-    { prompt: 'What is a fair comparison for a multi-agent design?', options: ['A simpler baseline measured on success, cost, latency, and errors', 'Only the best multi-agent output', 'A different task for each design', 'The number of agents'], correctIndex: 0, explanation: 'Compare systems on the same task and include the costs of coordination.' },
+    { prompt: 'When might multiple agents help?', options: ['When bounded roles or separate context materially improve the task', 'Whenever a task can be split, even without measuring results', 'When agents have no defined output contract', 'When no evaluation cases are available for comparison'], correctIndex: 0, explanation: 'Role separation can help, but should be justified for the actual task.' },
+    { prompt: 'What is a risk of shared evidence across agents?', options: ['They may repeat the same error rather than verify independently', 'Agreement proves the source was independently confirmed', 'Sharing evidence removes model and coordination costs', 'Common context eliminates the need for orchestration'], correctIndex: 0, explanation: 'Shared faulty evidence can produce correlated errors.' },
+    { prompt: 'What should a coordinator define?', options: ['Handoffs, conflict handling, stopping rules, and budgets', 'Agent names without input or output contracts', 'Retry behavior that continues without a fixed limit', 'A rule to merge all outputs as if they agree'], correctIndex: 0, explanation: 'Explicit coordination rules prevent unbounded work and unclear result merging.' },
+    { prompt: 'What is a fair comparison for a multi-agent design?', options: ['A simpler baseline measured on success, cost, latency, and errors', 'The best multi-agent output against the baseline average', 'Different tasks that highlight each design’s strengths', 'The number of agents used to produce an answer'], correctIndex: 0, explanation: 'Compare systems on the same task and include the costs of coordination.' },
   ],
 })

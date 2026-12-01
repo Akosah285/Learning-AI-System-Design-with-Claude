@@ -21,22 +21,22 @@ export const lesson = createShortLesson({
   ],
   firstCheck: {
     prompt: 'The model kernel is fast, but users wait mostly on a slow external tool. What should you optimize first?',
-    options: ['The measured tool path or its integration', 'Quantize the model immediately', 'Increase the prompt length', 'Add more model replicas without measuring'],
+    options: ['The measured tool path or its integration', 'The model kernel before checking tool timing', 'The prompt template before tracing request stages', 'Replica count before measuring concurrent load'],
     correctIndex: 0,
     explanation: 'Optimize the stage that accounts for the observed delay. Model changes may not help a tool-bound request.',
   },
   continuation: '## Common levers, different costs\n\nQuantization can reduce weight memory and may improve throughput, but the effect on quality and speed depends on model, hardware, and implementation. Batching can improve accelerator utilization while increasing queueing delay for an individual request. Speculative decoding and optimized kernels can help particular workloads but require careful measurement.\n\nStart with the least disruptive change that targets the bottleneck. Use a fixed evaluation set to watch for quality regressions, and test at realistic concurrency. Record both median and tail latency: a lower average can still leave some users waiting too long.',
   secondCheck: {
     prompt: 'Why can larger batches worsen the latency of an individual request?',
-    options: ['A request may wait longer for work to be grouped', 'Batching always removes queue time', 'Batches change model weights', 'The output no longer uses tokens'],
+    options: ['A request may wait longer for work to be grouped', 'A larger batch always reduces request wait time', 'Batching changes the model weights at inference', 'Grouped requests no longer generate tokens'],
     correctIndex: 0,
     explanation: 'Batching can improve throughput but may add waiting before a request is processed.',
   },
   hint: { summary: 'Change one variable at a time', content: 'Keep the model, prompt set, and load profile fixed while comparing an optimization. This makes regressions and gains easier to attribute.' },
   review: [
-    { prompt: 'What is the first step in inference optimization?', options: ['Measure the request path and locate the bottleneck', 'Add more GPUs without a baseline', 'Change the model after one complaint', 'Remove quality checks'], correctIndex: 0, explanation: 'Measurement reveals whether the limiting factor is generation, queueing, networking, or another stage.' },
-    { prompt: 'What is a possible quantization trade-off?', options: ['Lower memory use with workload-dependent quality and speed effects', 'Guaranteed zero latency', 'More training data at inference time', 'Automatic access control'], correctIndex: 0, explanation: 'Quantization changes numerical representation and must be evaluated for both resource and quality effects.' },
-    { prompt: 'What does batching commonly improve?', options: ['Throughput or accelerator utilization, depending on workload', 'Correctness by definition', 'Privacy policy enforcement', 'Source freshness'], correctIndex: 0, explanation: 'Batching can increase hardware utilization, but its effect on per-request latency should be measured.' },
-    { prompt: 'Why test tail latency?', options: ['Averages can hide slow experiences for a subset of requests', 'Tail latency is always identical to the median', 'It measures training quality', 'It removes the need to track errors'], correctIndex: 0, explanation: 'Percentile measurements show whether slower requests meet the service target.' },
+    { prompt: 'What is the first step in inference optimization?', options: ['Measure the request path and locate the bottleneck', 'Add accelerator capacity before measuring demand', 'Change the model based on one unexplained complaint', 'Remove quality checks to reduce request time'], correctIndex: 0, explanation: 'Measurement reveals whether the limiting factor is generation, queueing, networking, or another stage.' },
+    { prompt: 'What is a possible quantization trade-off?', options: ['Lower memory use with workload-dependent quality and speed effects', 'Lower memory use with no quality change on any task', 'More training examples become available at inference', 'Application permissions are enforced by the model'], correctIndex: 0, explanation: 'Quantization changes numerical representation and must be evaluated for both resource and quality effects.' },
+    { prompt: 'What does batching commonly improve?', options: ['Throughput or accelerator utilization, depending on workload', 'Answer correctness without any quality evaluation', 'Privacy enforcement for grouped user requests', 'Freshness of retrieved source documents'], correctIndex: 0, explanation: 'Batching can increase hardware utilization, but its effect on per-request latency should be measured.' },
+    { prompt: 'Why test tail latency?', options: ['Averages can hide slow experiences for a subset of requests', 'Tail latency always matches the median request time', 'It measures model quality on training examples', 'It makes error tracking unnecessary'], correctIndex: 0, explanation: 'Percentile measurements show whether slower requests meet the service target.' },
   ],
 })
