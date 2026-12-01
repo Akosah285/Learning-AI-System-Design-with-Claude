@@ -19,6 +19,7 @@ const paths = {
   branch: 'M4 2v10a3 3 0 0 0 3 3h7M4 5h8a2 2 0 0 0 2-2V2m-3 10 3 3-3 3',
   calculator: 'M3 1h12v16H3V1Zm3 3h6M6 8h.01M12 8h.01M6 11h.01M12 11h.01M6 14h.01M12 14h.01',
   microphone: 'M6 4a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0V4ZM3 8v1a6 6 0 0 0 12 0V8m-6 7v3m-3 0h6',
+  replay: 'M1.75 4v4.5h4.5M3.6 12.25a6.75 6.75 0 1 0 1.6-7.02L1.75 8.5',
 }
 
 export type IconName = keyof typeof paths

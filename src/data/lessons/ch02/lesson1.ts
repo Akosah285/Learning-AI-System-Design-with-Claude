@@ -21,6 +21,7 @@ export const lesson: LessonData = {
       type: 'step_through',
       id: 'ch02l01-search-flow',
       title: 'Follow one search',
+      figure: 'embedding-space',
       steps: [
         {
           label: 'Prepare articles',

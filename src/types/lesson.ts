@@ -34,10 +34,13 @@ export interface DiagramBlock {
   caption?: string
 }
 
+export type FigureId = 'embedding-space' | 'rag-request' | 'continuous-batching'
+
 export interface StepThroughBlock {
   type: 'step_through'
   id: string
   title: string
+  figure?: FigureId
   steps: Array<{
     label: string
     description: string

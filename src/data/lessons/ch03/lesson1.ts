@@ -21,6 +21,7 @@ export const lesson: LessonData = {
       type: 'step_through',
       id: 'ch03l01-request-flow',
       title: 'Follow a RAG request',
+      figure: 'rag-request',
       steps: [
         {
           label: 'Index sources',

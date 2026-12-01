@@ -250,6 +250,59 @@
 .wb-canvas-scroll { max-width: 100%; overflow-x: auto; margin: 16px 0; border-radius: 12px; }
 .wb-canvas-scroll > .arch-canvas { min-width: 640px; }
 
+/* Motion figures: graphite drafting sheet; only the subject of each scene takes the accent. */
+.wb-figure-slot { padding: 12px 20px 0; }
+.wb-figure {
+  position: relative; display: flex; justify-content: center; padding: 16px 12px 8px;
+  border: 1px solid var(--wb-line); border-radius: 8px; background-color: var(--wb-bg);
+  background-image: radial-gradient(circle, var(--wb-glass-rim) 1px, transparent 1px);
+  background-size: 12px 12px;
+  container-type: inline-size;
+}
+.wb-figure-svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Once the drawing fills the frame, give the replay button its own band. */
+@container (max-width: 620px) { .wb-figure-svg { margin-top: 26px; } }
+.wb-figure-replay {
+  position: absolute; top: 6px; right: 6px; display: inline-grid; place-items: center;
+  width: 28px; height: 28px; padding: 0; border: 1px solid var(--wb-line); border-radius: 6px;
+  background: var(--wb-card); color: var(--wb-secondary);
+}
+.wb-figure-replay svg { width: 14px; height: 14px; }
+.wb-figure-replay:hover { background: var(--wb-raised); color: var(--wb-text); }
+.wb-figure-svg text { font-family: 'Segoe UI', system-ui, sans-serif; }
+.wb-figure-svg .fig-tag { font: 10.5px var(--wb-mono); letter-spacing: 0.02em; fill: var(--wb-muted); }
+.wb-figure-svg .fig-tag.is-note { fill: var(--wb-secondary); }
+.wb-figure-svg .fig-tag.is-live { fill: var(--wb-accent); }
+.wb-figure-svg .fig-tag.is-warn { fill: var(--amber); }
+.wb-figure-svg .fig-text { font-size: 11.5px; fill: var(--wb-text); }
+.wb-figure-svg .fig-word { font-size: 10.5px; fill: var(--wb-secondary); }
+.wb-figure-svg :is(.fig-code, .fig-rank) { font: 10.5px var(--wb-mono); fill: var(--wb-text); }
+.wb-figure-svg .fig-rank, .wb-figure-svg .fig-code.is-live { fill: var(--wb-accent); font-weight: 600; }
+.wb-figure-svg :is(.fig-plane, .fig-track) { fill: var(--wb-card); stroke: var(--wb-line); }
+.wb-figure-svg :is(.fig-card, .fig-slot, .fig-chunk, .fig-chip, .fig-gate, .fig-faint-box) { fill: var(--wb-raised); stroke: var(--wb-line); }
+.wb-figure-svg :is(.fig-faint, .fig-ghost) { fill: none; stroke: var(--wb-line); }
+.wb-figure-svg .fig-ghost { stroke-dasharray: 2 2; }
+.wb-figure-svg :is(.fig-line, .fig-flow, .fig-leader) { fill: none; stroke: var(--wb-muted); }
+.wb-figure-svg .fig-flow { stroke-width: 1.5; }
+.wb-figure-svg .fig-ink-line { fill: none; stroke: var(--wb-secondary); stroke-width: 3; stroke-linecap: round; }
+.wb-figure-svg .fig-meter { fill: var(--wb-muted); }
+.wb-figure-svg .fig-dot { fill: var(--wb-muted); stroke: var(--wb-bg); stroke-width: 1.5; }
+.wb-figure-svg .fig-run { fill: var(--wb-muted); fill-opacity: 0.35; }
+.wb-figure-svg :is(.fig-pill, .fig-passage, .fig-cite, .fig-stamp, .is-live, .is-hit):not(text) { fill: var(--wb-accent-soft); stroke: var(--wb-accent); }
+.wb-figure-svg :is(.fig-plane, .fig-track).is-live { fill: var(--wb-card); }
+.wb-figure-svg .fig-flow.is-live { fill: none; }
+.wb-figure-svg .fig-dot.is-live { fill: var(--wb-text); stroke: var(--wb-bg); }
+.wb-figure-svg .fig-run.is-live { fill: var(--wb-accent); }
+.wb-figure-svg .fig-stamp { fill: var(--wb-card); }
+.wb-figure-svg :is(.fig-query, .fig-playhead-cap) { fill: var(--wb-accent); stroke: var(--wb-bg); stroke-width: 2; }
+.wb-figure-svg .fig-playhead-cap { stroke-width: 0; }
+.wb-figure-svg :is(.fig-hit-ring, .fig-playhead, .fig-limit) { fill: none; stroke: var(--wb-accent); stroke-width: 1.5; }
+.wb-figure-svg .fig-limit { stroke-dasharray: 4 3; }
+.wb-figure-svg .fig-ring { fill: var(--wb-accent-soft); fill-opacity: 0.45; stroke: var(--wb-accent); stroke-dasharray: 3 3; }
+.wb-figure-svg .fig-chip.is-warn { fill: var(--wb-card); stroke: var(--amber); stroke-dasharray: 3 2; }
+.wb-figure-svg .is-dim .fig-card { fill: var(--wb-card); stroke: var(--wb-line); }
+.wb-figure-svg .is-dim .fig-text { fill: var(--wb-muted); }
+
 /* Keep the underlying surfaces opaque unless the browser can render the glass. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
@@ -289,12 +342,22 @@
     transform: translateY(1px);
   }
   .wb-primary:focus-visible svg, .wb-chapter-content li > a:focus-visible svg { transform: translateX(3px); }
+  .wb-figure-svg :is(rect, circle, path, text) { transition: fill 220ms ease-out, stroke 220ms ease-out; }
+  .wb-figure-replay svg { transition: transform 260ms ease-out; }
+  .wb-figure-replay:active svg { transform: rotate(-90deg) scale(0.92); }
   @media (hover: hover) and (pointer: fine) {
     .wb-primary:hover svg, .wb-chapter-content li > a:hover svg { transform: translateX(3px); }
+    .wb-figure-replay:hover svg { transform: rotate(-40deg); }
   }
 }
 @media (forced-colors: active) {
   [aria-pressed="true"] > .wb-answer-mark::after { background: ButtonText; forced-color-adjust: none; }
+  .wb-figure-svg {
+    forced-color-adjust: none;
+    --wb-bg: Canvas; --wb-card: Canvas; --wb-raised: Canvas; --wb-accent-soft: Canvas;
+    --wb-text: CanvasText; --wb-secondary: CanvasText; --wb-muted: CanvasText; --wb-line: GrayText;
+    --wb-accent: Highlight; --amber: GrayText;
+  }
 }
 
 @media (min-width: 1600px) {
@@ -366,6 +429,8 @@
   .wb-completion { padding: 20px; gap: 12px; }
   .wb-completion-icon { display: none; }
   .wb-completion h2 { font-size: 18px; }
+  .wb-figure-slot { padding: 12px 0 0; }
+  .wb-figure { padding: 12px 4px 4px; border-width: 1px 0; border-radius: 0; }
 }
 @media (max-width: 380px) {
   .wb-original { display: none; }

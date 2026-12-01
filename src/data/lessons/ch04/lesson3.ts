@@ -13,6 +13,7 @@ export const lesson = createShortLesson({
   },
   intro: '## Your goal\n\nBy the end, you can explain why LLM servers batch requests and identify the trade-off between efficient GPU use and waiting time.\n\n## Why schedule generation?\n\nA GPU can process multiple sequences together, but live requests arrive at different times and have different prompt and output lengths. A fixed batch may wait for every sequence to finish before admitting new work. Continuous batching can add and remove sequences between generation iterations, improving utilization for some traffic patterns.\n\nScheduling still needs limits. Long prompts consume memory and prefill work; long generations hold resources over time. If the server accepts more work than it can serve, queues grow and users see increased delay. Measure the workload instead of optimizing utilization as an end in itself.',
   stepsTitle: 'Follow requests through a batch',
+  stepsFigure: 'continuous-batching',
   steps: [
     { label: 'Receive mixed traffic', description: 'Requests arrive with different input lengths, output caps, priorities, and cancellation behavior.' },
     { label: 'Admit work', description: 'The scheduler checks available memory and capacity, then decides which requests can start or join active work.' },

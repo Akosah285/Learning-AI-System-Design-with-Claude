@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import type { StepThroughBlock as StepThroughBlockType } from '../../../types/lesson'
 import { Button } from '../../ui/Button'
 import { Icon } from '../../ui/Icon'
+import { MotionFigure } from '../figures/MotionFigure'
 
 interface Props { block: StepThroughBlockType }
 
@@ -36,6 +37,12 @@ export function StepThroughBlock({ block }: Props) {
             }}>{i + 1}</button>
         ))}
       </div>
+
+      {block.figure && (
+        <div className="wb-figure-slot">
+          <MotionFigure figure={block.figure} step={step} />
+        </div>
+      )}
 
       <div style={{ padding: '1rem 1.25rem 1.25rem' }}>
         <AnimatePresence mode="wait">

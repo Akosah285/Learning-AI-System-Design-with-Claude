@@ -1,4 +1,4 @@
-import type { LessonBlock, LessonData, LessonMeta, StepThroughBlock } from '../../types'
+import type { FigureId, LessonBlock, LessonData, LessonMeta, StepThroughBlock } from '../../types'
 
 type OptionIndex = 0 | 1 | 2 | 3
 
@@ -13,6 +13,7 @@ interface ShortLessonConfig {
   meta: LessonMeta
   intro: string
   stepsTitle: string
+  stepsFigure?: FigureId
   steps: StepThroughBlock['steps']
   firstCheck: CheckPrompt
   continuation: string
@@ -23,7 +24,7 @@ interface ShortLessonConfig {
 }
 
 export function createShortLesson(config: ShortLessonConfig): LessonData {
-  const { meta, intro, stepsTitle, steps, firstCheck, continuation, secondCheck, hint, review, extraBlock } = config
+  const { meta, intro, stepsTitle, stepsFigure, steps, firstCheck, continuation, secondCheck, hint, review, extraBlock } = config
   const createInlineQuiz = (check: CheckPrompt, number: 1 | 2): LessonBlock => ({
     type: 'inline_quiz',
     id: `${meta.id}-check-${number}`,
@@ -39,7 +40,7 @@ export function createShortLesson(config: ShortLessonConfig): LessonData {
 
   const blocks: LessonBlock[] = [
     { type: 'text', id: `${meta.id}-intro`, content: intro },
-    { type: 'step_through', id: `${meta.id}-flow`, title: stepsTitle, steps },
+    { type: 'step_through', id: `${meta.id}-flow`, title: stepsTitle, ...(stepsFigure ? { figure: stepsFigure } : {}), steps },
     createInlineQuiz(firstCheck, 1),
     { type: 'text', id: `${meta.id}-continuation`, content: continuation },
     createInlineQuiz(secondCheck, 2),

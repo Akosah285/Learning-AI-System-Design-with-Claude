@@ -8,9 +8,37 @@ import { lesson as ch02l03 } from '../src/data/lessons/ch02/lesson3'
 import { lesson as ch03l01 } from '../src/data/lessons/ch03/lesson1'
 import { lesson as ch03l02 } from '../src/data/lessons/ch03/lesson2'
 import { lesson as ch03l03 } from '../src/data/lessons/ch03/lesson3'
+import { FIGURES } from '../src/components/lesson/figures/figureScenes'
 
 const chapter2Lessons = [ch02l01, ch02l02, ch02l03]
 const chapter3Lessons = [ch03l01, ch03l02, ch03l03]
+
+test('motion figures advance with each learner-paced step', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  for (const lessonId of ['ch02l01', 'ch03l01', 'ch04l03']) {
+    const flow = LESSONS[lessonId].blocks.find(block => block.type === 'step_through')
+    if (flow?.type !== 'step_through' || !flow.figure) throw new Error(`Expected a figure in ${lessonId}`)
+    const scenes = FIGURES[flow.figure].scenes
+    await page.goto(`/#/lesson/${lessonId}`)
+    const region = page.getByRole('region', { name: flow.title })
+    await region.scrollIntoViewIfNeeded()
+    await expect(region.getByRole('img', { name: scenes[0], exact: true })).toBeVisible()
+    for (let step = 1; step < flow.steps.length; step++) {
+      await region.getByRole('button', { name: 'Next', exact: true }).click()
+      await expect(region.getByRole('img', { name: scenes[step], exact: true })).toBeVisible()
+    }
+    const replay = region.getByRole('button', { name: `Replay step ${flow.steps.length} animation`, exact: true })
+    await replay.click()
+    await expect(region.getByRole('img', { name: scenes[flow.steps.length - 1], exact: true })).toBeVisible()
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#/lesson/ch02l01')
+  const region = page.getByRole('region', { name: 'Follow one search' })
+  await region.getByRole('button', { name: 'Step 3: Rank candidates' }).click()
+  await expect(region.getByRole('img', { name: FIGURES['embedding-space'].scenes[2], exact: true })).toBeVisible()
+  await expect(region.getByRole('button', { name: /^Replay step/ })).toHaveCount(0)
+})
 
 test('workbook glass and control feedback respect display preferences', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -247,6 +275,12 @@ test('every lesson follows the short-session learning contract', () => {
       expect(text).toHaveLength(2)
       expect(text.some(block => block.content.startsWith('## Your goal'))).toBe(true)
       expect(lesson.blocks.filter(block => block.type === 'step_through')).toHaveLength(1)
+      for (const block of lesson.blocks) {
+        if (block.type === 'step_through' && block.figure) {
+          expect(FIGURES[block.figure].scenes, `${item.lessonId} needs one figure scene per step`)
+            .toHaveLength(block.steps.length)
+        }
+      }
       expect(lesson.blocks.filter(block => block.type === 'inline_quiz')).toHaveLength(2)
       expect(lesson.blocks.filter(block => block.type === 'hint')).toHaveLength(1)
       expect(lesson.blocks.filter(block => block.type === 'estimation_calc' || block.type === 'mock_interview')
