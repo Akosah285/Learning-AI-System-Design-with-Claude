@@ -1,4 +1,5 @@
 import type { LessonData } from '../../types'
+import { balanceAnswerOptions } from './balanceAnswerOptions'
 
 import { lesson as ch01l01 } from './ch01/lesson1'
 import { lesson as ch01l02 } from './ch01/lesson2'
@@ -37,7 +38,7 @@ import { lesson as ch11l01 } from './ch11/lesson1'
 import { lesson as ch11l02 } from './ch11/lesson2'
 import { lesson as ch11l03 } from './ch11/lesson3'
 
-export const LESSONS: Record<string, LessonData> = {
+const SOURCE_LESSONS: Record<string, LessonData> = {
   ch01l01, ch01l02, ch01l03, ch01l04, ch01l05, ch01l06,
   ch02l01, ch02l02, ch02l03,
   ch03l01, ch03l02, ch03l03,
@@ -50,3 +51,5 @@ export const LESSONS: Record<string, LessonData> = {
   ch10l01, ch10l02, ch10l03,
   ch11l01, ch11l02, ch11l03,
 }
+
+export const LESSONS = balanceAnswerOptions(SOURCE_LESSONS)

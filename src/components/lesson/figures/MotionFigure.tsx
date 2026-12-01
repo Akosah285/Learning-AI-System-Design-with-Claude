@@ -7,11 +7,29 @@ import { SceneContext } from './sceneMotion'
 import { EmbeddingSpaceFigure } from './EmbeddingSpaceFigure'
 import { RagRequestFigure } from './RagRequestFigure'
 import { ContinuousBatchingFigure } from './ContinuousBatchingFigure'
+import {
+  AdaptationPathFigure,
+  AgentControlFigure,
+  CacheRateLimitFigure,
+  CapacityEstimateFigure,
+  GenAiProductFigure,
+  ImageJobFigure,
+  PromptAssemblyFigure,
+  TenantChatbotFigure,
+} from './ChapterFigures'
 
 const DRAWINGS: Record<FigureId, ComponentType> = {
   'embedding-space': EmbeddingSpaceFigure,
   'rag-request': RagRequestFigure,
   'continuous-batching': ContinuousBatchingFigure,
+  'genai-product-flow': GenAiProductFigure,
+  'prompt-assembly': PromptAssemblyFigure,
+  'adaptation-path': AdaptationPathFigure,
+  'agent-control-loop': AgentControlFigure,
+  'image-job-lifecycle': ImageJobFigure,
+  'cache-rate-limit': CacheRateLimitFigure,
+  'capacity-estimate': CapacityEstimateFigure,
+  'tenant-chatbot': TenantChatbotFigure,
 }
 
 const DESKTOP_SCALE = 1.5

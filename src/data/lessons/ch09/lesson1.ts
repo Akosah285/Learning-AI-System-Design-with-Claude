@@ -13,6 +13,7 @@ export const lesson = createShortLesson({
   },
   intro: '## Your goal\n\nBy the end, you can distinguish response caching from model prefix caching and explain how a token bucket limits bursts.\n\n## Two very different kinds of reuse\n\nA help assistant may receive the same public question repeatedly. A response cache can avoid repeating work, but only if the cache key captures the relevant user, permissions, prompt version, and source freshness. Returning an old answer can be unsafe when policies change or users have different access.\n\nPrefix caching is different: it can reuse computation for an unchanged prompt prefix while still generating a new answer. Provider-specific eligibility and pricing vary, so verify current behavior. Rate limits protect shared capacity by controlling request rate and burst size, often per user or tenant.',
   stepsTitle: 'Protect a busy endpoint',
+  stepsFigure: 'cache-rate-limit',
   steps: [
     { label: 'Define cache eligibility', description: 'Decide which responses are safe to reuse and include relevant identity, version, and freshness context in the cache key.' },
     { label: 'Set a time-to-live', description: 'Expire or invalidate cached results when source content, permissions, or prompt behavior changes.' },

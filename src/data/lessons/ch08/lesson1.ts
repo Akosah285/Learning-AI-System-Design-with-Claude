@@ -13,6 +13,7 @@ export const lesson = createShortLesson({
   },
   intro: '## Your goal\n\nBy the end, you can outline an image-generation request path and name the product constraints that affect its design.\n\n## A prompt becomes an image job\n\nA user requests an illustration for a help article. The application validates the prompt and account limits, checks applicable content policy, and submits a generation job. Image generation may take longer than a text completion and consume substantial accelerator resources, so many products handle it asynchronously: return a job ID, track status, and notify or poll when the result is ready.\n\nThe system must also decide how outputs are stored, who can view them, how long they persist, and how failures are retried. Model choice is only one part of the pipeline.',
   stepsTitle: 'Follow an image job',
+  stepsFigure: 'image-job-lifecycle',
   steps: [
     { label: 'Validate and authorize', description: 'Check request size, account permissions, content policy, and quota before consuming generation capacity.' },
     { label: 'Queue the job', description: 'Create a job record and schedule work so a slow generation does not block unrelated application requests.' },

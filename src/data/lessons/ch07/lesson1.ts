@@ -13,6 +13,7 @@ export const lesson = createShortLesson({
   },
   intro: '## Your goal\n\nBy the end, you can distinguish a fixed workflow from an agentic loop and choose a control pattern that matches the task’s uncertainty.\n\n## Should support search be an agent?\n\nA straightforward question-answer request can often follow a fixed path: retrieve policy text, generate a response, and return a citation. A more open-ended task—such as finding an order, checking its status, and then deciding what help article applies—may need the system to choose among actions based on intermediate results.\n\nAn agent is not simply a model with a persona. It is a system in which a model or controller selects actions, receives observations, and continues toward a goal. Extra autonomy adds tool, state, and failure-management complexity, so start with the simplest workflow that meets the user need.',
   stepsTitle: 'Choose a control pattern',
+  stepsFigure: 'agent-control-loop',
   steps: [
     { label: 'Define the task', description: 'List the goal, permitted data, possible actions, and what counts as completion.' },
     { label: 'Check predictability', description: 'If every request follows the same steps, use a deterministic workflow. Consider a loop when intermediate results change the next useful action.' },

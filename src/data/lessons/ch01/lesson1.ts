@@ -21,6 +21,7 @@ export const lesson: LessonData = {
       type: 'step_through',
       id: 'ch01l01-model-roles',
       title: 'Match the model to the job',
+      figure: 'genai-product-flow',
       steps: [
         {
           label: 'Read the message',

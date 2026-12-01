@@ -13,6 +13,7 @@ export const lesson = createShortLesson({
   },
   intro: '## Your goal\n\nBy the end, you can turn a vague instruction into a clear prompt with a task, relevant context, constraints, and an output shape.\n\n## Improve one support prompt\n\nA prompt such as "Answer this question" leaves the model to guess the role, evidence, and format. A better prompt states that the model should answer using the supplied policy excerpt, say when the excerpt is insufficient, and return a concise answer with the source title. Put variable user text and retrieved content in clearly labeled fields so the request is understandable and easier to inspect.\n\nPrompt structure helps communicate intent, but it does not make the model deterministic or secure. Evaluate the result on representative queries and treat external content as untrusted.',
   stepsTitle: 'Build a task prompt',
+  stepsFigure: 'prompt-assembly',
   steps: [
     { label: 'State the task', description: 'Describe the job in plain language, such as answering a policy question from supplied evidence.' },
     { label: 'Supply context', description: 'Include only the relevant policy passages, the user question, and any required audience context.' },

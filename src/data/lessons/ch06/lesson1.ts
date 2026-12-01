@@ -13,6 +13,7 @@ export const lesson = createShortLesson({
   },
   intro: '## Your goal\n\nBy the end, you can decide when to try prompt changes, retrieval, or fine-tuning, and explain what evidence should support that decision.\n\n## Start with the failure\n\nA support assistant gives inconsistent answers in the required format. First determine whether the instructions are unclear, the relevant policy is missing, or the base model struggles with a repeated behavior. Prompt improvements can address task framing. Retrieval can supply current facts. Fine-tuning may help when a stable pattern or specialized behavior is not reliably learned through simpler methods.\n\nFine-tuning adds training work and a need for representative examples, held-out evaluation, deployment management, and ongoing monitoring. It does not automatically add current knowledge or make outputs safe. Compare each approach against a baseline on the same task set.',
   stepsTitle: 'Choose an adaptation path',
+  stepsFigure: 'adaptation-path',
   steps: [
     { label: 'Describe the gap', description: 'Collect examples of the failure and separate missing knowledge, instruction ambiguity, format inconsistency, and model capability.' },
     { label: 'Try the simplest fit', description: 'Improve instructions for task clarity; add retrieval when current or private facts need to be supplied at request time.' },

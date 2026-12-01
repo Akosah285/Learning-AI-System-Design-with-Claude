@@ -34,7 +34,18 @@ export interface DiagramBlock {
   caption?: string
 }
 
-export type FigureId = 'embedding-space' | 'rag-request' | 'continuous-batching'
+export type FigureId =
+  | 'embedding-space'
+  | 'rag-request'
+  | 'continuous-batching'
+  | 'genai-product-flow'
+  | 'prompt-assembly'
+  | 'adaptation-path'
+  | 'agent-control-loop'
+  | 'image-job-lifecycle'
+  | 'cache-rate-limit'
+  | 'capacity-estimate'
+  | 'tenant-chatbot'
 
 export interface StepThroughBlock {
   type: 'step_through'

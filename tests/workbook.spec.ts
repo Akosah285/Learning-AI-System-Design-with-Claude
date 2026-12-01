@@ -15,11 +15,18 @@ const chapter3Lessons = [ch03l01, ch03l02, ch03l03]
 
 test('motion figures advance with each learner-paced step', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  for (const lessonId of ['ch02l01', 'ch03l01', 'ch04l03']) {
-    const flow = LESSONS[lessonId].blocks.find(block => block.type === 'step_through')
-    if (flow?.type !== 'step_through' || !flow.figure) throw new Error(`Expected a figure in ${lessonId}`)
+  const figureLessons = CURRICULUM.flatMap(chapter => {
+    const lesson = chapter.lessons
+      .map(item => LESSONS[item.lessonId])
+      .find(candidate => candidate.blocks.some(block => block.type === 'step_through' && block.figure))
+    return lesson ? [lesson] : []
+  })
+
+  for (const lesson of figureLessons) {
+    const flow = lesson.blocks.find(block => block.type === 'step_through')
+    if (flow?.type !== 'step_through' || !flow.figure) throw new Error(`Expected a figure in ${lesson.meta.id}`)
     const scenes = FIGURES[flow.figure].scenes
-    await page.goto(`/#/lesson/${lessonId}`)
+    await page.goto(`/#/lesson/${lesson.meta.id}`)
     const region = page.getByRole('region', { name: flow.title })
     await region.scrollIntoViewIfNeeded()
     await expect(region.getByRole('img', { name: scenes[0], exact: true })).toBeVisible()
@@ -33,11 +40,31 @@ test('motion figures advance with each learner-paced step', async ({ page }) => 
   }
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/#/lesson/ch02l01')
-  const region = page.getByRole('region', { name: 'Follow one search' })
-  await region.getByRole('button', { name: 'Step 3: Rank candidates' }).click()
-  await expect(region.getByRole('img', { name: FIGURES['embedding-space'].scenes[2], exact: true })).toBeVisible()
-  await expect(region.getByRole('button', { name: /^Replay step/ })).toHaveCount(0)
+  for (const lesson of figureLessons) {
+    const flow = lesson.blocks.find(block => block.type === 'step_through')
+    if (flow?.type !== 'step_through' || !flow.figure) throw new Error(`Expected a figure in ${lesson.meta.id}`)
+    await page.goto(`/#/lesson/${lesson.meta.id}`)
+    const region = page.getByRole('region', { name: flow.title })
+    await region.getByRole('button', { name: `Step ${flow.steps.length}: ${flow.steps[flow.steps.length - 1].label}` }).click()
+    await expect(region.getByRole('img', { name: FIGURES[flow.figure].scenes[flow.steps.length - 1], exact: true })).toBeVisible()
+    await expect(region.getByRole('button', { name: /^Replay step/ })).toHaveCount(0)
+  }
+})
+
+test('every chapter includes a concept figure aligned to its steps', () => {
+  for (const chapter of CURRICULUM) {
+    const chapterFigures = chapter.lessons.flatMap(item => {
+      const stepThrough = LESSONS[item.lessonId].blocks.find(block => block.type === 'step_through')
+      return stepThrough?.type === 'step_through' && stepThrough.figure ? [stepThrough] : []
+    })
+
+    expect(chapterFigures, `chapter ${chapter.chapterNum} should include a figure`).not.toHaveLength(0)
+    for (const block of chapterFigures) {
+      if (!block.figure) throw new Error(`${block.id} is missing its figure`)
+      expect(FIGURES[block.figure].scenes, `${block.id} should have one scene per step`)
+        .toHaveLength(block.steps.length)
+    }
+  }
 })
 
 test('workbook glass and control feedback respect display preferences', async ({ page }) => {
@@ -56,6 +83,90 @@ test('workbook glass and control feedback respect display preferences', async ({
   await expect(start).toBeFocused()
   await start.press('Enter')
   await expect(page.getByRole('heading', { name: lesson.meta.title, level: 1 })).toBeVisible()
+})
+
+test('sidebar footer stays clear of chapter links while scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 640 })
+  await page.goto('/')
+  await page.evaluate(() => window.scrollTo(0, 800))
+  const sidebar = page.locator('.wb-sidebar')
+  const scrollState = await sidebar.evaluate(element => {
+    element.scrollTop = element.scrollHeight
+    const footer = element.querySelector('.wb-sidebar-foot')?.getBoundingClientRect()
+    const lastLink = element.querySelector('.wb-chapter-nav li:last-child a')?.getBoundingClientRect()
+    return {
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+      top: element.getBoundingClientRect().top,
+      footerTop: footer?.top,
+      lastLinkBottom: lastLink?.bottom,
+      bottom: element.getBoundingClientRect().bottom,
+    }
+  })
+
+  expect(scrollState.scrollHeight).toBeGreaterThan(scrollState.clientHeight)
+  expect(scrollState.top).toBe(0)
+  expect(scrollState.footerTop).toBeGreaterThanOrEqual(scrollState.lastLinkBottom ?? Infinity)
+  expect(scrollState.lastLinkBottom).toBeLessThanOrEqual(scrollState.bottom)
+})
+
+test('chapter figure labels stay within their cards', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [lessonId, label] of [
+    ['ch07l01', 'tools · max steps · timeout · stop'],
+    ['ch11l01', 'Tenant A · scoped'],
+    ['ch11l01', 'Tenant B · scoped'],
+  ]) {
+    await page.goto(`/#/lesson/${lessonId}`)
+    await page.getByRole('button', { name: /^Step 4:/ }).click()
+    const fits = await page.getByText(label, { exact: true }).evaluate(element => {
+      const textBounds = element.getBBox()
+      const cardBounds = element.previousElementSibling?.getBBox()
+      return cardBounds !== undefined && textBounds.x + textBounds.width <= cardBounds.x + cardBounds.width
+    })
+    expect(fits, `${label} should fit within its card`).toBe(true)
+  }
+})
+
+test('quiz answers are evenly placed and each key has a rationale', () => {
+  const positions = [0, 0, 0, 0]
+  const verbosityOutliers: string[] = []
+  let total = 0
+
+  for (const lesson of Object.values(LESSONS)) {
+    for (const block of lesson.blocks) {
+      if (block.type !== 'inline_quiz' || block.question.type !== 'multiple_choice' || !block.question.options) continue
+      const { options, correctAnswer, explanation } = block.question
+      expect(options).toHaveLength(4)
+      expect(options.filter(option => option === correctAnswer)).toHaveLength(1)
+      expect(explanation.trim()).not.toBe('')
+      positions[options.indexOf(correctAnswer)]++
+      const distractorMaxLength = Math.max(...options.filter(option => option !== correctAnswer).map(option => option.length))
+      if (correctAnswer.length > distractorMaxLength * 1.4 && correctAnswer.length - distractorMaxLength >= 12) {
+        verbosityOutliers.push(block.question.id)
+      }
+      total++
+    }
+
+    for (const question of lesson.quiz.questions) {
+      if (question.type !== 'multiple_choice') continue
+      expect(question.options).toHaveLength(4)
+      expect(question.correctIndex).toBeGreaterThanOrEqual(0)
+      expect(question.correctIndex).toBeLessThan(question.options.length)
+      expect(question.explanation.trim()).not.toBe('')
+      positions[question.correctIndex]++
+      const correctAnswer = question.options[question.correctIndex]
+      const distractorMaxLength = Math.max(...question.options.filter((_, index) => index !== question.correctIndex).map(option => option.length))
+      if (correctAnswer.length > distractorMaxLength * 1.4 && correctAnswer.length - distractorMaxLength >= 12) {
+        verbosityOutliers.push(question.id)
+      }
+      total++
+    }
+  }
+
+  expect(total).toBe(216)
+  expect(Math.max(...positions) - Math.min(...positions)).toBeLessThanOrEqual(1)
+  expect(verbosityOutliers, 'correct choices should not stand out by length').toEqual([])
 })
 
 test('promotes the workbook and keeps theme preferences across routes and reloads', async ({ page }) => {

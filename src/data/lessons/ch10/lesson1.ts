@@ -13,6 +13,7 @@ export const lesson = createShortLesson({
   },
   intro: '## Your goal\n\nBy the end, you can estimate average request rate and in-flight work, and explain why those numbers are not a complete capacity plan.\n\n## Estimate before choosing infrastructure\n\nSuppose a help-center assistant serves 100,000 questions per day. Divide by 86,400 seconds to estimate about 1.16 requests per second on average. If each request takes two seconds on average, Little’s Law gives about 2.3 requests in the system on average: concurrency ≈ throughput × time.\n\nThis is a starting point, not peak capacity. Traffic may arrive in bursts, requests can vary greatly in length, and model inference has its own queue and generation time. State assumptions and keep units visible so someone can adjust the estimate.',
   stepsTitle: 'Make an estimate easy to review',
+  stepsFigure: 'capacity-estimate',
   steps: [
     { label: 'Define the boundary', description: 'Decide whether you are counting user requests, model calls, or all work across the system.' },
     { label: 'Write the assumptions', description: 'Use daily volume, seconds per day, average duration, and any peak factor you assume.' },

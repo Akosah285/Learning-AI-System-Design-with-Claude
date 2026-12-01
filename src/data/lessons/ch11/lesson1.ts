@@ -13,6 +13,7 @@ export const lesson = createShortLesson({
   },
   intro: '## Your goal\n\nBy the end, you can frame a chatbot platform interview around tenant isolation, conversation state, streaming, and model-service reliability.\n\n## Start with the people and product\n\nA company wants a chatbot that multiple customer organizations can configure. Before drawing services, clarify who can create bots, what data each tenant may connect, how users authenticate, and whether responses need citations or tool actions. Ask for expected traffic, latency targets, availability needs, and how conversation history should be retained.\n\nA possible high-level path is client, API gateway, conversation service, model router, retrieval or tools, and a response stream. Keep tenant identity and authorization attached to every data access. Then choose one design risk—such as conversation state or model overload—to explore in depth.',
   stepsTitle: 'Frame the platform',
+  stepsFigure: 'tenant-chatbot',
   steps: [
     { label: 'Scope the product', description: 'Clarify tenant setup, end-user flows, supported data sources, and whether bots may call tools.' },
     { label: 'Draw the request path', description: 'Show authentication, conversation state, model routing, retrieval or tools, and streaming response delivery.' },
