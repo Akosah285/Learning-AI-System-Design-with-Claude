@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { UserProgress, QuizAttempt, ReviewItem } from '../types'
 import { localDay, scheduleMiss, scheduleReview } from '../utils/spacedReview'
+import { appendQuizAttempt, retainRecentQuizAttempts } from '../utils/quizAttemptHistory'
 
 const STORAGE_KEY = 'genai_sysdesign_progress'
 export const INLINE_FIRST_TRY_XP = 10
@@ -18,8 +19,18 @@ function loadFromStorage(): UserProgress {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
-      const stored = JSON.parse(raw)
-      return { ...defaultProgress, ...stored, reviewQueue: stored.reviewQueue ?? {} }
+      const stored: Partial<UserProgress> = JSON.parse(raw)
+      let attemptsTrimmed = false
+      const lessons: UserProgress['lessons'] = {}
+      for (const [lessonId, lesson] of Object.entries(stored.lessons ?? {})) {
+        if (!lesson || typeof lesson !== 'object' || Array.isArray(lesson)) continue
+        const quizAttempts = retainRecentQuizAttempts(lesson.quizAttempts)
+        attemptsTrimmed ||= !Array.isArray(lesson.quizAttempts) || quizAttempts.length !== lesson.quizAttempts.length
+        lessons[lessonId] = { ...lesson, quizAttempts }
+      }
+      const progress = { ...defaultProgress, ...stored, lessons, reviewQueue: stored.reviewQueue ?? {} }
+      if (attemptsTrimmed) saveToStorage(progress)
+      return progress
     }
   } catch { /* ignore */ }
   return defaultProgress
@@ -43,6 +54,7 @@ interface ProgressStore {
   recordReviewResult: (questionId: string, correct: boolean) => ReviewItem | null
   setCurrentLesson: (lessonId: string) => void
   updateStreak: () => void
+  replaceProgress: (progress: UserProgress) => void
   resetProgress: () => void
 }
 
@@ -90,7 +102,7 @@ export const useProgressStore = create<ProgressStore>((set, get) => ({
         lessonId, startedAt: null, completedAt: null,
         quizAttempts: [], bestScore: 0, inlineAnswers: {},
       }
-      const attempts = [...existing.quizAttempts, attempt]
+      const attempts = appendQuizAttempt(existing.quizAttempts, attempt)
       const bestScore = Math.max(existing.bestScore, attempt.score)
       const xpGained = attempt.passed ? 100 : 0
       lessons[lessonId] = { ...existing, quizAttempts: attempts, bestScore }
@@ -174,6 +186,11 @@ export const useProgressStore = create<ProgressStore>((set, get) => ({
       saveToStorage(next)
       return { progress: next }
     })
+  },
+
+  replaceProgress(progress) {
+    saveToStorage(progress)
+    set({ progress })
   },
 
   resetProgress() {

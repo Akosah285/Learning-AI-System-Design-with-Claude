@@ -1,3 +1,5 @@
+export const MAX_QUIZ_ATTEMPTS_PER_LESSON = 10_000
+
 export interface QuizAttempt {
   attemptedAt: string
   score: number

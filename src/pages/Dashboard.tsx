@@ -7,6 +7,7 @@ import { getFirstUnfinishedLesson } from '../utils/lessonHelpers'
 import { describeNextReview, dueItems, localDay, nextDueDate, REVIEW_SESSION_SIZE } from '../utils/spacedReview'
 import { hasReviewQuestion } from '../utils/reviewQuestions'
 import { Icon } from '../components/ui/Icon'
+import { GistSyncCard } from '../components/dashboard/GistSyncCard'
 
 function ReviewCard() {
   const queue = useProgressStore(s => s.progress.reviewQueue)
@@ -101,6 +102,7 @@ export function Dashboard() {
       </section>
 
       <ReviewCard />
+      <GistSyncCard />
 
       <dl className="wb-stats" aria-label="Your learning progress">
         <div><dt>Lessons completed</dt><dd>{completed} <span>/ {lessons.length}</span></dd></div>
