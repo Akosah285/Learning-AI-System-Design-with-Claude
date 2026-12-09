@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ThemeToggle } from '../ui/ThemeToggle'
 import { Icon } from '../ui/Icon'
+import { StateIcon } from '../ui/StateIcon'
 import { useUIStore } from '../../store/uiStore'
 
 export function Navbar() {
@@ -26,7 +27,7 @@ export function Navbar() {
         <button id="course-menu-toggle" className="wb-icon-button wb-menu" onClick={toggleSidebar}
           aria-expanded={sidebarOpen} aria-controls="workbook-navigation"
           aria-label={sidebarOpen ? 'Close course navigation' : 'Open course navigation'}>
-          <Icon name="menu" />
+          <StateIcon active={sidebarOpen} inactiveIcon="menu" activeIcon="close" />
         </button>
       </div>
     </header>

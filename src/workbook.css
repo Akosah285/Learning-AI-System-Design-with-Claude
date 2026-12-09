@@ -51,16 +51,22 @@
 }
 .workbook-app button,
 .workbook-app a { -webkit-tap-highlight-color: transparent; }
-.workbook-app button { font: inherit; color: inherit; cursor: pointer; }
+.workbook-app button { min-width: 44px; min-height: 44px; font: inherit; color: inherit; cursor: pointer; }
 .workbook-app a { color: inherit; text-decoration: none; }
 .workbook-app :focus-visible { outline: 2px solid var(--wb-accent); outline-offset: 4px; }
 .workbook-app button,
 .workbook-app a,
-.workbook-app summary { transition: background-color 150ms ease-out, color 150ms ease-out; }
+.workbook-app summary { transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
 .workbook-app svg { flex-shrink: 0; }
 .workbook-app h1,
 .workbook-app h2,
-.workbook-app h3 { font-weight: 500; }
+.workbook-app h3 { font-weight: 500; text-wrap: balance; }
+.wb-intro > p, .wb-next-copy > p, .wb-section-heading p, .wb-chapter-content > p,
+.wb-lesson-header > p, .wb-completion p, .wb-review-copy > p, .wb-feedback-body,
+.wb-step-description, .wb-quiz-verdict { text-wrap: pretty; }
+.wb-nav-number, .wb-nav-label > span, .wb-meta > span, .wb-chapter-number,
+.wb-chapter-status, .wb-lesson-marker, .wb-map-grid button, .wb-lesson-meta,
+.wb-review-progress, .wb-xp-chip, .wb-quiz-points, .wb-quiz-breakdown-points { font-variant-numeric: tabular-nums; }
 .wb-skip { position: fixed; top: -80px; left: 16px; padding: 12px 20px; z-index: 20; background: var(--wb-card); }
 .wb-skip:focus { top: 8px; }
 
@@ -83,8 +89,15 @@
 .wb-top-actions { margin-left: auto; display: flex; align-items: center; gap: 24px; }
 .wb-original { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--wb-secondary) !important; }
 .wb-original:hover { color: var(--wb-text) !important; }
-.wb-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: transparent; border: 1px solid var(--wb-line); border-radius: 8px; }
+.wb-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: transparent; border: 1px solid var(--wb-line); border-radius: 10px; flex-shrink: 0; }
 .wb-icon-button:hover { background: var(--wb-raised); }
+.wb-state-icon { position: relative; display: inline-block; width: 18px; height: 18px; flex-shrink: 0; }
+.wb-state-icon > span {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  opacity: 0; scale: 0.25; filter: blur(4px);
+  transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1), scale 300ms cubic-bezier(0.2, 0, 0, 1), filter 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+.wb-state-icon > span[data-active="true"] { opacity: 1; scale: 1; filter: blur(0); }
 .wb-menu { display: none; }
 .wb-shell { display: flex; align-items: stretch; }
 .wb-sidebar { position: sticky; top: 0; align-self: flex-start; width: 264px; height: 100vh; flex-shrink: 0; overflow-y: auto; background: var(--wb-sidebar); border-right: 1px solid var(--wb-line); padding: 32px 16px 24px; display: flex; flex-direction: column; }
@@ -124,11 +137,11 @@
 .wb-map-label { color: var(--wb-secondary); font-size: 12px; }
 .wb-map-label span { display: block; margin-top: 4px; font: 11px var(--wb-mono); color: var(--wb-muted); }
 .wb-map-grid {
-  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 20px; padding: 8px;
+  display: grid; grid-template-columns: repeat(4, minmax(44px, 1fr)); gap: 8px; margin-top: 20px; padding: 8px;
   background-image: radial-gradient(circle, var(--wb-glass-rim) 1px, transparent 1px);
   background-size: 8px 8px;
 }
-.wb-map-grid button { aspect-ratio: 1; min-height: 28px; border-radius: 4px; border: 1px solid var(--wb-line); background: var(--wb-bg); font: 11px var(--wb-mono); color: var(--wb-muted); display: flex; align-items: center; justify-content: center; }
+.wb-map-grid button { aspect-ratio: 1; min-height: 44px; border-radius: 6px; border: 1px solid var(--wb-line); background: var(--wb-bg); font: 11px var(--wb-mono); color: var(--wb-muted); display: flex; align-items: center; justify-content: center; }
 .wb-map-grid button:hover { background: var(--wb-raised); color: var(--wb-text); }
 .wb-map-grid button.is-current { color: var(--wb-accent); border-color: var(--wb-accent); background: var(--wb-accent-soft); }
 .wb-course-map > p { margin-top: 16px; color: var(--wb-muted); font-size: 11px; line-height: 1.7; max-width: 200px; }
@@ -197,7 +210,7 @@
 .workbook-app .wb-button--ghost:hover:not(:disabled) { background: var(--wb-line); color: var(--wb-text); }
 .workbook-app .wb-button--danger { background: var(--red-dim); color: #ffffff; }
 .workbook-app .wb-button--danger:hover:not(:disabled) { background: #88252d; }
-.workbook-app .wb-button--sm { min-height: 36px; font-size: 12px; padding: 8px 12px; }
+.workbook-app .wb-button--sm { min-height: 44px; font-size: 12px; padding: 8px 12px; }
 .workbook-app .wb-button--lg { min-height: 48px; font-size: 16px; padding: 12px 24px; }
 .workbook-app .wb-button:disabled { opacity: 0.5; cursor: not-allowed; }
 .wb-badge { display: inline-block; font-size: 12px; font-weight: 400; padding: 4px 8px; border: 1px solid var(--wb-line); border-radius: 4px; background: var(--wb-raised); color: var(--wb-secondary); }
@@ -249,6 +262,12 @@
 .estimation-result { flex-wrap: wrap; gap: 8px 16px; }
 .wb-canvas-scroll { max-width: 100%; overflow-x: auto; margin: 16px 0; border-radius: 12px; }
 .wb-canvas-scroll > .arch-canvas { min-width: 640px; }
+.wb-step-count { min-width: 5ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wb-step-select { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.75rem 1.25rem 0; align-items: center; }
+.wb-step-select button { width: 44px; height: 44px; flex-shrink: 0; }
+.wb-step-panels { display: grid; }
+.wb-step-panel { grid-area: 1 / 1; min-width: 0; }
+.wb-step-panel[aria-hidden="true"] { visibility: hidden; }
 
 /* Motion figures: graphite drafting sheet; only the subject of each scene takes the accent. */
 .wb-figure-slot { padding: 12px 20px 0; }
@@ -261,10 +280,10 @@
 }
 .wb-figure-svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* Once the drawing fills the frame, give the replay button its own band. */
-@container (max-width: 620px) { .wb-figure-svg { margin-top: 26px; } }
+@container (max-width: 620px) { .wb-figure-svg { margin-top: 42px; } }
 .wb-figure-replay {
   position: absolute; top: 6px; right: 6px; display: inline-grid; place-items: center;
-  width: 28px; height: 28px; padding: 0; border: 1px solid var(--wb-line); border-radius: 6px;
+  width: 44px; height: 44px; padding: 0; border: 1px solid var(--wb-line); border-radius: 10px;
   background: var(--wb-card); color: var(--wb-secondary);
 }
 .wb-figure-replay svg { width: 14px; height: 14px; }
@@ -443,11 +462,11 @@
   }
   .wb-answer-mark::after { transform: scale(0.5); transition: transform 140ms ease-out, opacity 140ms ease-out; }
   [aria-pressed="true"] > .wb-answer-mark::after { transform: scale(1); }
-  .workbook-app :is(.wb-primary, .wb-button, .wb-icon-button, .wb-map-grid button) {
-    transition-property: background-color, color, transform;
+  .workbook-app :is(.wb-primary, .wb-button:not(.wb-button--steady), .wb-icon-button) {
+    transition-property: background-color, border-color, color, scale;
   }
-  .workbook-app :is(.wb-primary, .wb-button, .wb-icon-button, .wb-map-grid button):active:not(:disabled) {
-    transform: translateY(1px);
+  .workbook-app :is(.wb-primary, .wb-button:not(.wb-button--steady), .wb-icon-button):active:not(:disabled) {
+    scale: 0.96;
   }
   .wb-primary:focus-visible svg, .wb-chapter-content li > a:focus-visible svg { transform: translateX(3px); }
   .wb-figure-svg :is(rect, circle, path, text) { transition: fill 220ms ease-out, stroke 220ms ease-out; }
@@ -480,9 +499,8 @@
   .wb-sidebar { width: 240px; }
   .wb-brand { min-width: 192px; }
   .wb-main { padding-left: 32px; padding-right: 32px; }
-  .wb-next { grid-template-columns: 1fr 220px; gap: 24px; padding: 24px; }
+  .wb-next { grid-template-columns: 1fr 248px; gap: 24px; padding: 24px; }
   .wb-course-map { padding-left: 24px; }
-  .wb-map-grid { gap: 4px; }
   .wb-section-heading { align-items: start; }
 }
 @media (max-width: 960px) {
@@ -516,8 +534,8 @@
   .wb-course-map { border-left: 0; border-top: 1px solid var(--wb-line); padding: 20px 0 0; }
   .wb-map-label { display: flex; justify-content: space-between; gap: 8px; }
   .wb-map-label span { margin-top: 0; align-self: center; }
-  .wb-map-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  .wb-map-grid button { min-height: 24px; font-size: 10px; }
+  .wb-map-grid { margin-top: 12px; }
+  .wb-map-grid button { font-size: 11px; }
   .wb-course-map > p { display: none; }
   .wb-stats { gap: 12px; padding: 24px 0; }
   .wb-stats > div { padding-left: 12px; }

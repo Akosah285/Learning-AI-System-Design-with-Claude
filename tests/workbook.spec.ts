@@ -141,6 +141,51 @@ test('workbook glass and control feedback respect display preferences', async ({
   await expect(page.getByRole('heading', { name: lesson.meta.title, level: 1 })).toBeVisible()
 })
 
+test('lesson steps update immediately during rapid forward and backward navigation', async ({ page }) => {
+  const flow = lesson.blocks.find(block => block.type === 'step_through')
+  if (flow?.type !== 'step_through') throw new Error('Expected a step-through lesson')
+  await page.goto('/#/lesson/ch01l01')
+  const region = page.getByRole('region', { name: flow.title })
+  const initialPosition = await region.getByRole('button', { name: 'Next', exact: true }).boundingBox()
+
+  for (const [direction, index] of [['Next', 1], ['Next', 2], ['Previous', 1]] as const) {
+    const text = await region.evaluate(async (element, name) => {
+      const button = [...element.querySelectorAll('button')].find(button => button.textContent?.trim() === name)
+      if (!button) throw new Error(`Missing ${name} control`)
+      button.click()
+      await new Promise(requestAnimationFrame)
+      return element.innerText
+    }, direction)
+    expect(text).toContain(flow.steps[index].description)
+    const position = await region.getByRole('button', { name: 'Next', exact: true }).boundingBox()
+    expect(Math.abs((position?.y ?? Infinity) - (initialPosition?.y ?? 0))).toBeLessThan(1)
+  }
+})
+
+test('workbook navigation and step controls provide usable touch targets', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  for (const width of [320, 390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/#/')
+    const controls = page.locator('.wb-icon-button:visible, .wb-map-grid button')
+    for (const control of await controls.all()) {
+      const bounds = await control.boundingBox()
+      expect(bounds?.width, `${await control.getAttribute('aria-label')} at ${width}px`).toBeGreaterThanOrEqual(44)
+      expect(bounds?.height).toBeGreaterThanOrEqual(44)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.goto('/#/lesson/ch01l01')
+  const region = page.getByRole('region', { name: 'Match the model to the job' })
+  for (const control of await region.getByRole('button').all()) {
+    const bounds = await control.boundingBox()
+    expect(bounds?.width).toBeGreaterThanOrEqual(44)
+    expect(bounds?.height).toBeGreaterThanOrEqual(44)
+  }
+})
+
 test('sidebar footer stays clear of chapter links while scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 640 })
   await page.goto('/')
